@@ -590,19 +590,20 @@ details.adv .row { margin-bottom: 8px; }
 
   // Grays have no hue of their own; turn them to match the current hue page (or 0°) so the axis lines up.
   const markHue = d => d.C > 0 ? d.h : (S.slice === "hue" ? S.sliceHue : 0);
+  // How a mark is turned: in its hue page; flat on a lightness slice (chips); in the plane on a two-color slice.
+  function orient(o, d, flat) {
+    if (d.quat) { o.quaternion.copy(d.quat); return; }
+    const rot = markHue(d) * Math.PI / 180;
+    if (flat) o.rotation.set(-Math.PI / 2, 0, rot);
+    else o.rotation.set(0, rot, 0);
+  }
   function instanced(list, geom, mat, flat) {
     const n = list.length, m = new THREE.InstancedMesh(geom, mat, Math.max(n, 1));
     m.count = n;
     const o = new THREE.Object3D(), col = new THREE.Color();
     list.forEach((d, i) => {
       o.position.set(...pos(d));
-      // Align with the hue page. On a lightness slice, chips lie flat so a top-down view sees their faces.
-      if (d.quat) o.quaternion.copy(d.quat); // colors on a two-color plane lie flat in that plane
-      else {
-        const rot = markHue(d) * Math.PI / 180;
-        if (flat) o.rotation.set(-Math.PI / 2, 0, rot);
-        else o.rotation.set(0, rot, 0);
-      }
+      orient(o, d, flat);
       o.updateMatrix();
       m.setMatrixAt(i, o.matrix);
       m.setColorAt(i, col.setRGB(d.rgb[0], d.rgb[1], d.rgb[2]));
@@ -675,17 +676,28 @@ details.adv .row { margin-bottom: 8px; }
     return g;
   }
 
-  function outlineTargets() {
+  // Colors to outline: the plane's two colors and the selected one, each drawn once. Where a target is one of
+  // the marks on screen, use that mark so the outline sits exactly on it and turns the same way.
+  function outlineTargets(main) {
+    const wanted = [];
+    if (S.slice === "plane" && planeDef) wanted.push({ ...planeDef.a, i: iOfL(planeDef.a.L) }, { ...planeDef.b, i: iOfL(planeDef.b.L) });
+    if (selected) wanted.push(selected);
+    const same = (p, q) => Math.abs(p.L - q.L) < 1e-4 && Math.abs(p.C - q.C) < 1e-4 && (p.C === 0 || angDist(p.h, q.h) < 0.05);
     const out = [];
-    if (S.slice === "plane" && planeDef) [planeDef.a, planeDef.b].forEach(c => out.push({ ...c, i: iOfL(c.L) }));
-    if (selected) out.push(selected);
+    wanted.forEach(w => {
+      if (out.some(o => same(o, w))) return;
+      out.push(main.find(m => same(m, w)) || w);
+    });
     return out;
   }
-  function selectionOutline(s, d) {
-    const box = track(new THREE.EdgesGeometry(new THREE.BoxGeometry(s * 1.9, s * 1.9, s * 1.9)));
+  // The outline has the mark's own proportions, a little larger: a thin frame around a chip, a cube around a cube.
+  const OUTLINE_BOX = { spheres: [1.45, 1.45, 1.45], cubes: [1.55, 1.55, 1.55], chips: [1.7, 1.7, 0.6] };
+  function selectionOutline(kind, s, d, flat) {
+    const [bx, by, bz] = OUTLINE_BOX[kind];
+    const box = track(new THREE.EdgesGeometry(new THREE.BoxGeometry(s * bx, s * by, s * bz)));
     const ln = new THREE.LineSegments(box, track(new THREE.LineBasicMaterial({ color: GUIDE[S.bg].sel })));
     ln.position.set(...pos(d));
-    ln.rotation.set(0, markHue(d) * Math.PI / 180, 0);
+    orient(ln, d, flat);
     return ln;
   }
 
@@ -721,7 +733,7 @@ details.adv .row { margin-bottom: 8px; }
         g.add(gmesh);
         ghostMeshes.push(gmesh);
       }
-      outlineTargets().forEach(d => g.add(selectionOutline(s, d)));
+      outlineTargets(main).forEach(d => g.add(selectionOutline(kind, s, d, kind === "chips" && flatChips)));
     });
 
     const ghostNote = ghosts.length ? ` · ${ghosts.length.toLocaleString()} ghosted` : "";

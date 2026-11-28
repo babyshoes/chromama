@@ -12,6 +12,7 @@ Ideas and fixes for the prototype and beyond. Decisions live in `PLAN.md` §8; o
 | B2 | **Your preferred defaults.** | P1 | S | ✅ Done: your settings are in `prototypes/settings.json` and mirrored in the page (D16). "Copy settings" and "Reset to defaults" are in the Display section. |
 | B3 | **Advanced settings drawer.** Hide everything below "Mark" (Grid, Spacing, Display) under a collapsed "Advanced" section. | P1 | S | The season model already uses a collapsed `<details>`; reuse that pattern. |
 | B4 | **Let people submit their own color names.** | P2 | M–L | Needs shared storage (an Artifact database capability, or a backend), a submit form on the selected-color readout, and moderation (rate limits, profanity filter, "report"). Show community names alongside the four lists, perhaps with votes. Decide whether names attach to an exact hex or to a region. |
+| B24 | **Better controls for two-color planes.** The pick flow (select → button → click a second color) works but is clunky. | P1 | M | Ideas: shift-click or long-press to add a second color; drag one color onto another; show the two colors as removable chips; swap or replace either one. |
 
 ## Seasons
 
