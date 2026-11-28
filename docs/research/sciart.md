@@ -2,125 +2,137 @@
 
 Purpose: check the season model in `PLAN.md` §5 against Sci\ART, the 12-tone system most modern seasonal analysis descends from.
 
-**How sure we can be.** Sci\ART's own training material (drape sets, the reference palettes) is proprietary and not published. Everything below comes from trained practitioners' public writing and from secondary summaries. Each claim is tagged:
-- **[sourced]**: stated by at least one source listed at the bottom
-- **[consensus]**: repeated across many secondary sources, with no primary text in hand
-- **[inferred]**: my reasoning from the pattern; not stated by any source I could read
+**How sure we can be.** Sci\ART's own training material (drape sets, the reference palettes) is proprietary and not published. The best public sources are trained practitioners, and two of them were read in full for this doc:
+- **[SS]** *Sci\ART: A Brief Introduction*, StylesYntax. A self-described DIY Dark Autumn who writes about the system "as it is currently practiced" by Kalisz-trained analysts.
+- **[CL]** Cate Linden, a full-time analyst for 12 years, trained by Terry Wildfong, who trained with Kalisz herself. Two pages: *Understanding Hue, Value, and Chroma* and *Color Analysis*.
 
-The environment's network blocked full-page reads of the best practitioner sites (stylesyntax.com, catelinden.com, 12blueprints.com). For those, I worked from search-result excerpts.
+Other claims are tagged **[secondary]** (commercial guides and summaries found via search) or **[inferred]** (my reasoning). 12blueprints.com is now just a shop for paid e-books, with no free articles to read.
 
 ---
 
 ## 1. What Sci\ART is
 
-- Created by **Kathryn Kalisz**, described as a former Master Munsell Colorist at Munsell Color Co. **[sourced]** It was codified around 2000–2001; sources disagree on the exact year. **[sourced]**
-- It is **explicitly built on Munsell's hue / value / chroma.** **[sourced]** That's a strong argument for our Munsell-like perceptual geometry. Seasons are regions of a Munsell-style solid, not vibes.
-- It extends the 4 seasons to **12 "tones"**, each with its own hue/value/chroma formula. **[sourced]**
-- Analysis is done by **draping** in a **neutral gray environment under full-spectrum light**, deliberately ignoring hair/eye/skin stereotypes. **[sourced]** This supports our gray default background.
-- Personal Sci\ART-derived systems include **12 Blueprints** (Christine Scaman). **[sourced]** Naming varies across schools: "Deep" vs "Dark", "Clear" vs "Bright", "Warm/Cool" vs "True". **[sourced]**
+- Created by **Kathryn Kalisz**, and still practiced by analysts she trained and their students. Christine Scaman's **12 Blueprints** is a derived system with its own training program. **[SS]**
+- "Kathryn Kalisz utilized **Albert Munsell's 3-dimensional theory of color** to create the 12 seasons. Each season is fully distinct from one another, with its own formula of hue, value, and chroma." **[CL]** That's a strong argument for our Munsell-like perceptual geometry.
+- Analysis is done with **full-spectrum lighting**, a **neutral gray backdrop**, and a gray cape on the client, using standardized drapes. "Online analysis is guesswork." **[CL]** This supports the prototype's gray default, and it's a warning for any future photo-based feature (PLAN Q7c).
+- It **does not use hair/eye/skin stereotypes**. "The hue/value/chroma descriptions belong to the colors that flatter a person, not the person." A Dark season can be a pale blonde. **[SS] [CL]** For us, that means the seasons are properties of **regions of color space**, which is exactly what we're drawing.
 
 ## 2. The three axes (confirms our mapping)
 
-| Sci\ART term | Meaning | Our axis |
-|---|---|---|
-| **Hue**, also called **heat** or temperature | warm (yellow-based) ↔ cool (blue-based) | derived from OKLCH h (see §4) |
-| **Value** | light ↔ dark | OKLCH L (or toe-corrected Lr) |
-| **Chroma** | bright/clear ↔ soft/muted | OKLCH C |
+Sci\ART judges **hue** (warm vs cool), **value** (dark vs light) and **chroma** (soft vs bright). **[SS]** CL describes them in Munsell terms: chroma is "how intense or grayed a color is", and neutrals have value only. These map onto OKLCH h, L and C, as in PLAN.md.
 
-**[sourced]** These are the same three axes as in PLAN.md, so the core of our mapping holds.
+## 3. The 12 tones (full table, now sourced)
 
-## 3. The 12 tones, and a correction to my plan
+Verbatim profiles from **[SS]**. CL independently confirms Soft Summer and True Spring.
 
-### 3.1 The structure
-Each tone is defined by **one dominant characteristic**, with the other two kept moderate. **[consensus]**
+| Tone | Hue | Value | Chroma | Dominant ("most important") |
+|---|---|---|---|---|
+| Bright Spring | medium-warm | medium | **high** | chroma |
+| True Spring | **warm** | medium | medium-high | hue |
+| Light Spring | medium-warm | **light** | medium | value |
+| Light Summer | medium-cool | **light** | medium | value |
+| True Summer | **cool** | medium | medium | hue |
+| Soft Summer | medium-cool | medium | **low** | chroma |
+| Soft Autumn | medium-warm | medium | **low** | chroma |
+| True Autumn | **warm** | medium | medium | hue |
+| Dark Autumn | medium-warm | **dark** | medium-high | value |
+| Dark Winter | medium-cool | **dark** | medium-high | value |
+| True Winter | **cool** | medium | medium-high | hue |
+| Bright Winter | medium-cool | medium | **high** | chroma |
 
-- **True seasons** (True Spring, True Summer, True Autumn, True Winter): dominant trait is **temperature**. They sit at the warm or cool extreme, and **all True seasons are medium in value**. **[sourced]**
-- **Neutral seasons** (also called "flow" or "tonal" seasons) are all the rest. They sit between two parent seasons and **carry some influence from the opposite temperature group**, so their temperature is only *medium-warm* or *medium-cool*. **[sourced]** Their dominant trait is value (Light, Dark) or chroma (Bright, Soft).
+Two cells in my first draft were wrong and are now fixed: True Autumn is *medium* chroma (I'd guessed medium-low), and True Winter is *medium-high* (I'd guessed high).
 
-### 3.2 Profiles
-Rows marked **[sourced]** are from the StylesYntax Sci\ART introduction (via search excerpts). The other rows are filled in by symmetry and are **[inferred]**.
+### Rules that come out of the table (all [SS])
+- **Each season is extreme on exactly one axis.** "No season would be, for example, both high in chroma and at the highest level of warmth."
+- **No season is medium in hue.** Every tone is warm or cool. The **neutral seasons** (everything except the True ones) are *medium*-warm or *medium*-cool, because "they have a slight influence from another season in the opposing hue group." CL calls Soft Summer "cool-neutral".
+- The parent seasons explain each blend:
+  - Winter and Spring are the higher-chroma parents, so their blend is **Bright**.
+  - Summer and Autumn are the lower-chroma parents, so their blend is **Soft**.
+  - Spring and Summer are the lighter parents, so their blend is **Light**.
+  - Autumn and Winter are the darker parents, so their blend is **Dark**.
+- "Spring and Summer never get darker than medium value, and Autumn and Winter never get lighter than medium" (in overall palette level).
+- The asymmetry: Dark seasons are medium-high chroma, but Light seasons are only medium.
 
-| Tone | Hue (heat) | Value | Chroma | Dominant | Basis |
-|---|---|---|---|---|---|
-| Light Spring | medium-warm | light | medium | value (light) | inferred |
-| True Spring | warm | medium | medium-high | heat | value sourced; chroma inferred |
-| Bright Spring | medium-warm | medium | **high** | chroma (bright) | **sourced** |
-| Bright Winter | medium-cool | medium | **high** | chroma (bright) | inferred |
-| True Winter | cool | medium | high | heat | value sourced; chroma inferred |
-| Dark Winter | medium-cool | dark | medium-high | value (dark) | inferred (mirror of Dark Autumn) |
-| Dark Autumn | medium-warm | **dark** | **medium-high** | value (dark) | **sourced** |
-| True Autumn | warm | medium | medium-low | heat | value sourced; chroma inferred |
-| Soft Autumn | medium-warm | medium | **low** | chroma (soft) | **sourced** |
-| Soft Summer | medium-cool | medium | **low** | chroma (soft) | **sourced** |
-| True Summer | cool | medium | medium | heat | **sourced** |
-| Light Summer | medium-cool | **light** | **medium** | value (light) | **sourced** |
-
-### 3.3 The wheel
-The tones form a **ring**. Each neutral season is a bridge across a "seam", sharing its dominant trait with the tone across the seam. **[sourced]** for Light Spring ↔ Light Summer, Bright Spring ↔ Bright Winter, and Soft Autumn sitting between Summer and Autumn. The full ring order is **[consensus]**:
+### The ring
+SS lays the tones out as a calendar, which gives the ring order outright: True Winter = January, Bright Winter = February, Bright Spring = March, and so on to Dark Winter = December.
 
 ```
-Light Spring ─ True Spring ─ Bright Spring ║ Bright Winter ─ True Winter ─ Dark Winter ║
-Dark Autumn ─ True Autumn ─ Soft Autumn ║ Soft Summer ─ True Summer ─ Light Summer ║ (back to Light Spring)
+Jan True Winter → Feb Bright Winter → Mar Bright Spring → Apr True Spring → May Light Spring → Jun Light Summer →
+Jul True Summer → Aug Soft Summer → Sep Soft Autumn → Oct True Autumn → Nov Dark Autumn → Dec Dark Winter → (Jan)
 ```
 
-The seams (║) are Light, Bright, Dark and Soft. On each seam, temperature flips while the dominant trait is shared.
+Neighbors across a seam share their dominant trait and flip temperature: Bright Winter ↔ Bright Spring, Light Spring ↔ Light Summer, Soft Summer ↔ Soft Autumn, Dark Autumn ↔ Dark Winter.
 
-### 3.4 Correction to PLAN.md
-The plan described the 4 parents with fixed adjectives: "Spring = warm, light, bright" and "Autumn = warm, deep, soft". **That's the old 4-season shorthand, and it's wrong at the 12-tone level:**
-- True Spring and True Autumn are **medium value**. Only the Light and Dark tones are light or deep.
-- **Dark Autumn is medium-high chroma**, not soft. **Light Summer is medium chroma**, not soft.
-
-So each tone needs its own hue/value/chroma box, taken from the table above, rather than being built as "parent season × modifier".
+### Correction to PLAN.md (still stands)
+The 4-season shorthand ("Autumn = deep, soft") is wrong at the 12-tone level. Each tone needs its own profile from the table above.
 
 ## 4. Temperature: what "warm" and "cool" actually mean
 
-- **Every season contains every hue family.** Warm seasons still have blues and purples, "warmed" with yellow. Cool seasons have reds and oranges with blue added. **[sourced]**
-- So temperature is a **relative shift within a hue family**, not a region of the hue wheel. A warm-season blue is a teal-leaning blue. A cool-season red is a crimson/magenta-leaning red. **[sourced in substance; the OKLCH framing is mine]**
-- A source from a stricter 16-season school argues there is no such thing as a "warm Summer". **[sourced]** That fits the model: neutral seasons lean, but they don't cross the line.
+CL's definition: **"Our eyes perceive colors with red or yellow content as warm, and colors with blue content as cool."** Then:
+- "The True warm seasons have visibly **yellowed grays**, **orange-y reds**, and **blues with red-purple undertones**."
+- "The True cool seasons have **reds, pinks, and purples with a strong blue presence**."
 
-**What this changes in our model.** My planned global formula, `temp = cos(h − h_warm)`, would label *every* blue as cool, so warm seasons would end up with no blues at all. That contradicts the sourced point above. Revised proposal **[inferred]**:
+**This corrects my draft.** I had said a warm-season blue leans *teal* (yellow added). CL says warm seasons' blues lean *red-purple*. The underlying rule is "red or yellow content = warm", so a blue can be warmed in either direction around the wheel, away from the pure-blue cool pole. CL's example goes toward violet.
+
+**Model consequence [inferred].** This points to a **single global warm/cool gradient** whose warm pole sits between red and yellow (orange, roughly h ≈ 45–70° in OKLCH) and whose cool pole is pure blue/cyan. On that gradient:
+- moving a blue toward violet (more red) *or* toward teal (more yellow) both make it warmer;
+- moving a red toward magenta (more blue) makes it cooler, and toward orange makes it warmer.
+
+That's the global cosine from the original plan. **What it was missing is the relative part**: every season has every hue family, so whether a blue counts as "warm" has to be judged *against other blues*, not against oranges. Revised:
 
 ```
-temp(h) = a × global(h) + (1 − a) × local(h)
+g(h)       = cos(h − h_warm)                              // global gradient, +1 orange … −1 blue
+local(h)   = (g(h) − g(family_center)) / family_spread     // warmer or cooler than a typical member of its family
+temp(h, C) = a·g(h) + (1 − a)·local(h)                     // a tunable, start ≈ 0.3
 ```
 
-- `global(h)` is the old pole model (yellow-orange warmest, cyan-blue coolest).
-- `local(h)` is the color's position **within its hue family**: + if rotated toward yellow, − if rotated toward blue. It's computed against a family center, e.g. Munsell's 10 principal hues mapped into OKLCH.
-- The weight `a` is tunable (start around 0.3). The global term is still needed because the yellow/orange families really are warmer overall, and violet/blue-green families cooler.
+Hue families are Munsell's 10 principal hues, which CL lists (R, YR, Y, GY, G, BG, B, PB, P, RP), mapped into OKLCH. **Grays carry temperature too:** warm seasons have "visibly yellowed grays". So low-chroma colors should keep their hue's temperature, and only C ≈ 0 is truly neutral.
 
-Low-chroma colors, which are close to neutral, need care. Soft Summer neutrals are bluish or rose-gray, while Soft Autumn neutrals are camel, olive and warm taupe. **[consensus]** In OKLCH that's just a small chroma with a hue, so the same model covers it as long as we don't treat C ≈ 0 as having no temperature at all. Only true grays get there.
+## 5. Palettes have internal range (new, and it matters for the visualization)
 
-## 5. Absolute vs relative chroma (affects Q6)
+The profile describes a palette's **overall** character, not every color in it. **[SS] [CL]**
+- "While there are dark colors in the Light seasons, they are only dark **within the confines of the palette**. Toss one of Light Summer's dark colors into one of the Dark seasons and it will look light." **[CL]**
+- "Both Dark Autumn and Dark Winter have strips of pastels, referred to as '**icies**', which are found in **all of the Winter-influenced palettes**, and Dark Winter even goes all the way to white." **[SS]**
+- In Sci\ART, Dark seasons are **not "shaded" seasons** (a pure season plus black), unlike some other systems. **[SS]**
 
-Sci\ART is built on Munsell, and **Munsell chroma is absolute**: a /6 chip is /6 regardless of hue, even though yellow can reach a much higher maximum chroma than blue at the same value. **[inferred from sourced Munsell grounding]** That argues for using **absolute C** in season logic, which reverses my earlier lean toward relative chroma.
+**Model consequence [inferred].** A season's region in the solid isn't a small box at its profile point. It's a **spread of colors whose center of mass** sits at the profile, sometimes with **outlier groups** such as icies (very light, low-to-medium chroma, cool-tinted colors in the Winter-influenced tones: True Winter, Bright Winter, Dark Winter). Practical approach:
+- Each tone's membership is based on how a color **sits relative to that tone's neighbors**: Light Summer's darkest navy should still score higher for Light Summer than for Dark Winter if it is lighter and softer than Dark Winter's navy.
+- Treat icies as an explicit extra lobe on the Winter-influenced tones.
+- This is the best argument for fitting against a **real reference palette** (§7) rather than hand-drawing boxes.
 
-The practical risk is that hues with low maximum chroma (cyan/teal) could never qualify as "Bright". That may be faithful, since Bright palettes are known for hot pinks, electric blues and vivid greens. Recommendation: **absolute by default, with a slider that blends toward relative**, and check the result against real palettes.
+## 6. Overlap: distinct palettes, gray zones between them
 
-## 6. Overlap and validity
+- CL: "the palettes are **mutually exclusive**, although compromises sometimes need to be made for real-life dressing. Toss a Light Summer coral into the True Summer palette, and it won't quite work… [it] will simply be too warm, light, and even bright." Her olive-dress anecdote has her trying Dark Autumn, then Soft Autumn, before it "settled in" True Autumn. Experts discriminate along all three axes at once.
+- "Seasons that share the same dominant characteristic share a modifier." **[SS]**
+- External validity is thin. A 2007 study found three personal-color systems applied hue, value and saturation inconsistently, and I found no peer-reviewed numeric definitions. **[secondary, via Wikipedia]**
 
-- Practitioners describe the 12 palettes as **distinct**, but neighbors share a trait and real people sometimes "lean" toward a neighbor. **[sourced]** Our fuzzy 0–1 membership is the right model. A chip can legitimately score in two adjacent tones, especially across a seam.
-- **Empirical support is thin.** A 2007 comparison of three personal-color systems found their palettes applied hue, value and chroma inconsistently. **[sourced, via Wikipedia]** I found no peer-reviewed paper that gives numeric hue/value/chroma ranges per season. One student capstone (AUA, 2025) invents its own numeric ranges. That's a useful example of how to parameterize the model, not a standard. **[sourced]**
-- Takeaway: whatever numbers we choose are **our operationalization of Sci\ART**, not Sci\ART itself. The season definitions should live in an editable config, and ideally be **fitted to a reference palette set**, e.g. hex codes from a palette book or swatch card you trust.
+**Model consequence.** Keep the fuzzy 0–1 scores internally, but make the **default display "best-fit tone"** (each color belongs to its highest-scoring tone), since practitioners treat the palettes as exclusive. The fuzzy view is useful as an "ambiguity" overlay: colors whose top two scores are close are the gray zone an analyst would argue about.
 
-## 7. Changes proposed for PLAN.md
-1. Replace the "4 parents × modifier" description with the 12-tone table (§3.2). Each tone is a box: dominant axis extreme, others moderate.
-2. Temperature: switch to the blended global + within-family model (§4).
-3. Q6: default to absolute chroma, with a relative blend available.
-4. Add the ring order, so the legend and colors can show neighbors.
-5. New open question: do you have a reference palette set (a swatch card, book, or app) we can fit against?
+## 7. Reference palettes we could fit against (for Q11)
+- **Lisa K. Ford, Invent Your Image**: screen-rendered images of the Sci\ART palettes, which SS calls "the most accurate renditions… outside of holding one in your hand". SS says they also show where each season sits on the hue, value and chroma scales. **Best candidate for digital data.** I haven't checked the site or its terms; we'd need to allow its host and check whether its palettes can be used.
+- **NDU Colors (Natural Design United)** swatchbooks: 78 colors per season on archival canvas. CL compared them with original Sci\ART palettes and finds them faithful. They're physical, so we'd need to measure them with a colorimeter or spectrophotometer.
+- **12 Blueprints** e-books (paid) include a palette for each tone.
+
+Fitting process: collect hex values for each tone, convert to OKLCH, then fit each tone's center, spread and icy lobe, plus the temperature parameters (`h_warm`, `a`). Check the fit by holding out colors and testing whether each held-out color lands in its own tone.
+
+## 8. Changes made to PLAN.md
+1. §5.1: the 12-tone table, the one-extreme-axis rule, and the ring order.
+2. §5.2: temperature = red/yellow content vs blue content, as a global gradient plus a within-family term. Grays keep temperature.
+3. §5.3: the default display is best-fit tone, with fuzzy scores as an ambiguity overlay. Palettes have internal range, and Winter-influenced tones have an icy lobe.
+4. Q6: absolute (Munsell-style) chroma by default.
+5. Q11: the reference-palette candidates above.
 
 ## Sources
-- [Sci\ART: A Brief Introduction (StylesYntax)](https://stylesyntax.com/blog/color-diy/why-sciartintroduction/): season hue/value/chroma table; neutral-season definition. Read via search excerpts only.
-- [Color Analysis Training (Cate Linden)](https://www.catelinden.com/color-analysis-training) and [Color Analysis (Cate Linden)](https://www.catelinden.com/color-analysis): Munsell basis, gray room, full-spectrum light, no stereotypes.
+Read in full:
+- [Sci\ART: A Brief Introduction (StylesYntax)](https://stylesyntax.com/blog/color-diy/why-sciartintroduction/)
 - [Understanding Hue, Value, and Chroma (Cate Linden)](https://catelinden.squarespace.com/blog/2014/6/22/understanding-hue-value-and-chroma)
+- [Color Analysis (Cate Linden)](https://www.catelinden.com/color-analysis)
+- [12 Blueprints](https://12blueprints.com/): checked; product listings only.
+
+Secondary (search results only):
 - [Color analysis (Wikipedia)](https://en.wikipedia.org/wiki/Color_analysis): 2007 inconsistency study.
-- [Color analysis (Grokipedia)](https://grokipedia.com/page/Color_analysis)
-- [The 12-Season Color Analysis System Explained (ColorMe)](https://colorme.style/12-season-color-analysis/)
-- [12 Seasonal Tones (Indigo Tones)](https://indigotones.com/pages/12-seasonal-tones): dominant/secondary traits; Light Spring ↔ Light Summer.
-- [Seasonal Color Palettes: Your Best Blues (Gabrielle Arruda)](https://gabriellearruda.com/seasonal-color-palettes-your-best-blues/) and [Which Season Are You? (Gabrielle Arruda)](https://gabriellearruda.com/seasonal-color-analysis-what-season-are-you/): every season has every hue.
+- [Color Analysis Training (Cate Linden)](https://www.catelinden.com/color-analysis-training)
+- [12 Seasonal Tones (Indigo Tones)](https://indigotones.com/pages/12-seasonal-tones)
+- [Seasonal Color Palettes: Your Best Blues (Gabrielle Arruda)](https://gabriellearruda.com/seasonal-color-palettes-your-best-blues/)
 - [Warm Summer Color Palette: Does It Exist? (Soft Summers)](https://softsummerpalette.com/warm-summer-color-palette/)
-- [Neutral Undertone (Tonesy)](https://tonesy.app/wiki/neutral-undertone/)
-- [Seasonal Color Analysis Chart (colorpaletteanalysis.com)](https://www.colorpaletteanalysis.com/learn/seasonal-color-analysis-chart/)
-- [12 Season Color Analysis (Sterling Style Academy)](https://sterlingstyleacademy.com/feeds/blog/12-seasonal-color-analysis)
-- [12 Blueprints archive (RSSing mirror)](https://blueprints308.rssing.com/chan-57908292/all_p1.html)
-- [Automated Seasonal Color Classification (AUA capstone, 2025)](https://cse.aua.am/files/2025/06/Automated_Seasonal_Color_Classification_and_Makeup_Recommendation-Sona-Khachatryan-Jemma-Asryan-Mariana-Sargsyan-Jemma-Asryan.pdf)
+- [Automated Seasonal Color Classification (AUA capstone, 2025)](https://cse.aua.am/files/2025/06/Automated_Seasonal_Color_Classification_and_Makeup_Recommendation-Sona-Khachatryan-Jemma-Asryan-Mariana-Sargsyan-Jemma-Asryan.pdf): example parameterization, not validated.

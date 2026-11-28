@@ -128,33 +128,37 @@ Each of the 12 tones has **one dominant trait** at an extreme; the other two sta
 - **True** seasons are dominant in temperature, and all are medium value.
 - **Light/Dark** seasons are dominant in value. **Bright/Soft** seasons are dominant in chroma. These neutral seasons are only medium-warm or medium-cool.
 
-Each tone gets its own box in the solid. The old 4-season shorthand ("Autumn = deep and soft") is wrong at this level: for example, Dark Autumn is medium-high chroma. The tones form a ring, and across each seam (Light, Bright, Dark, Soft) temperature flips while the dominant trait is shared:
+- **No season is medium in hue.** Each tone is extreme on exactly one axis.
+
+The old 4-season shorthand ("Autumn = deep and soft") is wrong at this level: for example, Dark Autumn is medium-high chroma. The tones form a ring (practitioners map it to the calendar). Across each seam (Light, Bright, Dark, Soft), temperature flips while the dominant trait is shared:
 
 ```
-Light Spring ─ True Spring ─ Bright Spring ║ Bright Winter ─ True Winter ─ Dark Winter ║
-Dark Autumn ─ True Autumn ─ Soft Autumn ║ Soft Summer ─ True Summer ─ Light Summer ║ ↺
+True Winter → Bright Winter ║ Bright Spring → True Spring → Light Spring ║ Light Summer → True Summer →
+Soft Summer ║ Soft Autumn → True Autumn → Dark Autumn ║ Dark Winter → (True Winter)
 ```
 
-The per-tone hue/value/chroma table is in the research doc. Five rows are sourced; the others are inferred by symmetry.
+The full per-tone table is in the research doc, and all 12 rows are now sourced.
 
 ### 5.2 Temperature is the hard part
-In seasonal analysis, "warm vs cool" is **not a hue range**. It's about **undertone**, meaning a lean toward yellow versus toward blue. Every hue has a warm and a cool version: a warm (orange-leaning) red versus a cool (blue-leaning) red, or a warm yellow-green versus a cool blue-green. Only a few hues are clearly one or the other.
-
-Sci\ART practitioners confirm that **every season contains every hue family**: warm seasons have yellow-warmed blues, and cool seasons have blue-cooled reds. A pure global warm/cool pole would wrongly give warm seasons no blues. Revised model, blending a global pole with the color's position inside its hue family:
+Sci\ART's working definition: **colors with red or yellow content are warm; colors with blue content are cool.** Warm seasons have yellowed grays, orange-y reds and *blues with red-purple undertones*. Cool seasons have reds, pinks and purples with a strong blue presence. So temperature is a **global gradient** (warm pole at orange, cool pole at pure blue), but because **every season contains every hue family**, a color's warmth also has to be judged against its own family:
 ```
-temp(h) = a·cos(h − h_warm) + (1 − a)·local(h)   // local: + if rotated toward yellow within its family, − toward blue
+g(h)     = cos(h − h_warm)                                // global: +1 orange … −1 blue
+local(h) = (g(h) − g(family_center)) / family_spread       // warmer or cooler than a typical member of its family
+temp     = a·g(h) + (1 − a)·local(h)                       // a ≈ 0.3 to start
 ```
-- The warm pole is around h ≈ 60–80° in OKLCH. `a` is tunable, starting around 0.3.
-- Hue families come from Munsell's 10 principal hues mapped into OKLCH.
+- The warm pole is around h ≈ 45–70° in OKLCH. Hue families are Munsell's 10 principal hues mapped into OKLCH.
+- Grays carry temperature ("yellowed grays"), so low-chroma colors keep their hue's temperature. Only C ≈ 0 is neutral.
 
 **❓Q5:** Are you OK with a parametric temperature model with a tunable warm-pole angle? Or do you have a specific reference system or book whose palettes you want to match? If you have one, we could fit the model to their published swatches instead of guessing.
 
 ### 5.3 Regions are fuzzy, not a partition
-Seasons overlap: the same soft teal could appear in both Soft Summer and Soft Autumn palettes. So instead of carving the solid into hard cells, each chip gets a **membership score (0–1) per season**, e.g. a product of soft ramps:
+Practitioners treat the 12 palettes as **mutually exclusive**, but the edges between neighbors are where analysts argue. So: each chip gets a **membership score (0–1) per tone**, the **default display is best-fit tone** (highest score), and an "ambiguity" overlay shows where the top two scores are close.
+
+Each tone's profile describes the palette's **overall** character. Palettes have internal range: Light seasons include darks "within the confines of the palette", and the Winter-influenced tones include **icies** (light pastels, with Dark Winter going all the way to white). So a tone is a center of mass plus spread, sometimes with an extra lobe, not a tight box. A first-cut score:
 ```
 score_season(chip) = ramp(L; season.L_range) × ramp(C_norm; season.C_range) × ramp(temp; season.T_range)
 ```
-Each season is defined as a small, editable config (ranges per axis) in a JSON file, which keeps it tweakable.
+Each tone is defined as a small, editable config (center and spread per axis, plus optional lobes) in a JSON file. Ideally it's fitted to a reference palette (Q11).
 
 Visualization options (can coexist):
 1. **Highlight mode.** Pick 1 or more seasons. Matching chips stay at full opacity and size, others fade or shrink. This is the most legible.
@@ -197,4 +201,4 @@ I'd propose (a) in v1 and (b) soon after, since it's cheap once the space exists
 | Q8 | 4 seasons, 12, or 16? | 12 Sci\ART tones, shown as a ring (4 parents as groupings) |
 | Q9 | Deploy target: static site (GitHub Pages)? Desktop only, or mobile/touch too? | Static site, desktop-first, touch works |
 | Q10 | Do you want the Munsell renotation dataset in the repo (public domain, ~2,700 rows) for a comparison overlay? | Yes, in phase 4 |
-| Q11 | Is there a reference palette set (a swatch card, book, or app hex list) we can fit the season boxes against? Published numeric definitions don't exist. | Hand-tuned from the research table until we have one |
+| Q11 | Is there a reference palette set (a swatch card, book, or app hex list) we can fit the season boxes against? Published numeric definitions don't exist. | Hand-tuned from the research table for now. Candidates: Lisa K. Ford's screen-rendered Sci\ART palettes (Invent Your Image), NDU Colors swatchbooks (78 colors per tone, physical), 12 Blueprints e-books (paid) |
