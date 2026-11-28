@@ -2,10 +2,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Layout: full-bleed 3D stage; a floating instrument panel on the right (bottom sheet on phones). */
+/* Layout: full-bleed 3D stage split into 1–3 views; a floating instrument panel on the right (bottom sheet on phones). */
 :root {
   --bg: #e9e9ee;
-  --panel: rgba(250, 250, 252, 0.94);
+  --panel: rgba(250, 250, 252, 0.95);
   --ink: #1c1d24;
   --muted: #646677;
   --line: #d6d7e0;
@@ -16,12 +16,12 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #17181d; --panel: rgba(30, 31, 38, 0.94); --ink: #e8e8ee; --muted: #9a9cab;
+    --bg: #17181d; --panel: rgba(30, 31, 38, 0.95); --ink: #e8e8ee; --muted: #9a9cab;
     --line: #3a3b47; --accent: #8ea2ff; --accent-ink: #11131c; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #17181d; --panel: rgba(30, 31, 38, 0.94); --ink: #e8e8ee; --muted: #9a9cab;
+  --bg: #17181d; --panel: rgba(30, 31, 38, 0.95); --ink: #e8e8ee; --muted: #9a9cab;
   --line: #3a3b47; --accent: #8ea2ff; --accent-ink: #11131c; color-scheme: dark;
 }
 [hidden] { display: none !important; }
@@ -35,8 +35,6 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-ui); ov
   font: 500 11px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
   padding: 6px 9px; border-radius: 4px; background: rgba(0,0,0,0.55); color: #fff; pointer-events: none;
 }
-#tagLeft { left: max(14px, env(safe-area-inset-left, 0px)); }
-#tagRight { left: 50%; }
 
 .panel {
   position: fixed;
@@ -44,7 +42,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-ui); ov
   right: max(12px, env(safe-area-inset-right, 0px));
   width: 292px; max-height: calc(100% - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
-  backdrop-filter: blur(8px); padding: 16px; display: flex; flex-direction: column; gap: 16px;
+  backdrop-filter: blur(8px); padding: 16px; display: flex; flex-direction: column; gap: 18px;
   box-shadow: 0 8px 30px rgba(0,0,0,0.18);
 }
 @media (max-width: 640px) {
@@ -53,14 +51,12 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-ui); ov
     left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   }
-  
 }
 .eyebrow { font: 500 10.5px/1.3 var(--font-mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
 h1 { margin: 4px 0 0; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
 .group { display: flex; flex-direction: column; gap: 10px; }
 .group > .eyebrow { border-bottom: 1px solid var(--line); padding-bottom: 6px; }
 .row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; font-size: 13px; }
-.row label { color: var(--ink); }
 .row output { font: 12px var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .row input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); margin: 2px 0 0; }
 .check { display: flex; align-items: center; gap: 8px; font-size: 13px; }
@@ -72,18 +68,23 @@ h1 { margin: 4px 0 0; font-size: 19px; font-weight: 600; letter-spacing: -0.01em
 }
 .seg button:first-child { border-left: 0; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
-.seg button:focus-visible, .check input:focus-visible, .row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn {
+  font: 500 12.5px var(--font-ui); color: var(--ink); background: transparent; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 6px; padding: 7px 6px;
+}
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+button:focus-visible, .check input:focus-visible, .row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sub { font-size: 12px; color: var(--muted); line-height: 1.45; margin: 0; }
 .readout { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; min-height: 44px; }
 .swatch { width: 44px; height: 44px; border-radius: 6px; border: 1px solid var(--line); background: transparent; }
 .readout code { font: 12px/1.5 var(--font-mono); color: var(--ink); display: block; word-break: break-all; }
 .count { font: 500 12px var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
 </style>
 
 <div id="stage"></div>
-<div class="tag" id="tagLeft">Dots</div>
-<div class="tag" id="tagRight">Chips</div>
+<div id="tags"></div>
 
 <aside class="panel" aria-label="Controls">
   <div>
@@ -94,11 +95,30 @@ h1 { margin: 4px 0 0; font-size: 19px; font-weight: 600; letter-spacing: -0.01em
   <div class="group">
     <div class="eyebrow">Mark</div>
     <div class="seg" role="group" aria-label="Mark style">
-      <button id="viewDots" data-view="dots" aria-pressed="false">Dots</button>
-      <button id="viewChips" data-view="chips" aria-pressed="false">Chips</button>
-      <button id="viewBoth" data-view="both" aria-pressed="true">Both</button>
+      <button data-mark="dots" aria-pressed="true">Dots</button>
+      <button data-mark="cubes" aria-pressed="false">Cubes</button>
+      <button data-mark="chips" aria-pressed="false">Chips</button>
     </div>
-    <p class="sub">Chips are flat squares lying in their hue page, like the leaves of a Munsell tree. Dots are round points that always face you.</p>
+    <label class="check"><input id="compare" type="checkbox" checked> Compare all three side by side</label>
+    <p class="sub">Chips are flat squares lying in their hue page, like the leaves of a Munsell tree (on a lightness slice they lie flat instead). Cubes are lightly shaded so you can see their faces; the top face is the exact color.</p>
+  </div>
+
+  <div class="group">
+    <div class="eyebrow">Slice</div>
+    <div class="seg" role="group" aria-label="Slice">
+      <button data-slice="none" aria-pressed="true">Whole solid</button>
+      <button data-slice="hue" aria-pressed="false">Hue page</button>
+      <button data-slice="light" aria-pressed="false">Lightness</button>
+    </div>
+    <div class="row" id="sliceRow" hidden><label for="sliceIdx" id="sliceLabel">Hue page</label><output id="sliceIdxOut"></output><input id="sliceIdx" type="range" min="0" max="23" step="1" value="0"></div>
+    <div class="seg" role="group" aria-label="Colors outside the slice" id="othersSeg" hidden>
+      <button data-others="ghost" aria-pressed="true">Ghost the rest</button>
+      <button data-others="hide" aria-pressed="false">Hide the rest</button>
+    </div>
+    <div class="btns">
+      <button class="btn primary" id="face" disabled>Face the slice</button>
+      <button class="btn" id="resetView">Reset view</button>
+    </div>
   </div>
 
   <div class="group">
@@ -107,23 +127,23 @@ h1 { margin: 4px 0 0; font-size: 19px; font-weight: 600; letter-spacing: -0.01em
     <div class="row"><label for="dC">Chroma step (ΔC)</label><output id="dCOut"></output><input id="dC" type="range" min="0.01" max="0.06" step="0.005" value="0.03"></div>
     <div class="row"><label for="nH">Hue pages</label><output id="nHOut"></output><input id="nH" type="range" min="6" max="48" step="1" value="24"></div>
     <div class="seg" role="group" aria-label="Lightness scale">
-      <button id="lscaleL" data-lscale="L" aria-pressed="true">OKLab L</button>
-      <button id="lscaleLr" data-lscale="Lr" aria-pressed="false">Toe Lr (Munsell-like)</button>
+      <button data-lscale="L" aria-pressed="true">OKLab L</button>
+      <button data-lscale="Lr" aria-pressed="false">Toe Lr (Munsell-like)</button>
     </div>
   </div>
 
   <div class="group">
     <div class="eyebrow">Display</div>
-    <div class="row"><label for="size">Mark size</label><output id="sizeOut"></output><input id="size" type="range" min="0.3" max="1.6" step="0.05" value="0.85"></div>
+    <div class="row"><label for="size">Mark size</label><output id="sizeOut"></output><input id="size" type="range" min="0.1" max="1.2" step="0.05" value="0.4"></div>
     <div class="row"><label for="stretch">Chroma stretch</label><output id="stretchOut"></output><input id="stretch" type="range" min="1" max="3" step="0.1" value="1"></div>
     <div class="row"><label for="minC">Hide below chroma</label><output id="minCOut"></output><input id="minC" type="range" min="0" max="0.25" step="0.01" value="0"></div>
+    <label class="check"><input id="branches" type="checkbox" checked> Branch lines</label>
+    <label class="check"><input id="labels" type="checkbox" checked> Hue and lightness labels</label>
     <label class="check"><input id="edge" type="checkbox" checked> Mark the gamut edge on every branch</label>
-    <label class="check"><input id="isolate" type="checkbox"> Show one hue page and its complement</label>
-    <div class="row" id="pageRow" hidden><label for="page">Hue page</label><output id="pageOut"></output><input id="page" type="range" min="0" max="23" step="1" value="0"></div>
     <div class="seg" role="group" aria-label="Background">
-      <button id="bgGray" data-bg="gray" aria-pressed="true">Gray</button>
-      <button id="bgBlack" data-bg="black" aria-pressed="false">Black</button>
-      <button id="bgWhite" data-bg="white" aria-pressed="false">White</button>
+      <button data-bg="gray" aria-pressed="true">Gray</button>
+      <button data-bg="black" aria-pressed="false">Black</button>
+      <button data-bg="white" aria-pressed="false">White</button>
     </div>
     <label class="check"><input id="spin" type="checkbox"> Slow spin</label>
   </div>
@@ -160,19 +180,29 @@ h1 { margin: 4px 0 0; font-size: 19px; font-weight: 600; letter-spacing: -0.01em
   }
   const enc = x => x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055;
   const EPS = 1e-5;
-  const inGamut = rgb => rgb[0] >= -EPS && rgb[0] <= 1 + EPS && rgb[1] >= -EPS && rgb[1] <= 1 + EPS && rgb[2] >= -EPS && rgb[2] <= 1 + EPS;
+  const inGamut = c => c[0] >= -EPS && c[0] <= 1 + EPS && c[1] >= -EPS && c[1] <= 1 + EPS && c[2] >= -EPS && c[2] <= 1 + EPS;
   const clamp01 = v => Math.min(1, Math.max(0, v));
+  const srgb = (L, C, h) => oklchToLinear(L, C, h).map(x => enc(clamp01(x)));
   function maxChroma(L, h) {
     let lo = 0, hi = 0.5;
     for (let i = 0; i < 26; i++) { const mid = (lo + hi) / 2; if (inGamut(oklchToLinear(L, mid, h))) lo = mid; else hi = mid; }
     return lo;
   }
   const toHex = rgb => "#" + rgb.map(v => Math.round(clamp01(v) * 255).toString(16).padStart(2, "0")).join("");
+  const angDist = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
 
   // ---------- State ----------
-  const S = { view: "both", nL: 9, dC: 0.03, nH: 24, lscale: "L", size: 0.85, stretch: 1, minC: 0, edge: true, isolate: false, page: 0, bg: "gray", spin: false };
+  const S = {
+    mark: "dots", compare: true, slice: "none", sliceIdx: 0, others: "ghost",
+    nL: 9, dC: 0.03, nH: 24, lscale: "L",
+    size: 0.4, stretch: 1, minC: 0, branches: true, labels: true, edge: true, bg: "gray", spin: false,
+  };
   const BG = { gray: 0x808080, black: 0x0f0f0f, white: 0xf5f5f5 };
+  const GUIDE = { gray: { line: 0x4a4a4a, text: "#141414" }, black: { line: 0x5c5c5c, text: "#d8d8d8" }, white: { line: 0xb0b0b0, text: "#333333" } };
   const WORLD = 10; // 1.0 OKLCH unit = 10 world units
+  const KINDS = ["dots", "cubes", "chips"];
+  const HUE_NAMES = [["red", 29], ["orange", 60], ["yellow", 105], ["green", 142], ["cyan", 195], ["blue", 264], ["purple", 305], ["pink", 350]];
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---------- Three.js setup ----------
   const stage = document.getElementById("stage");
@@ -180,181 +210,300 @@ h1 { margin: 4px 0 0; font-size: 19px; font-weight: 600; letter-spacing: -0.01em
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setScissorTest(true);
   stage.appendChild(renderer.domElement);
-  // Output stays linear-encoded on purpose: every color we hand Three.js is already sRGB-encoded,
+  // Output stays linear-encoded on purpose: every color handed to Three.js is already sRGB-encoded,
   // and unlit materials pass it straight to the screen, so what you see is the exact sRGB value.
 
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
-  camera.position.set(13, 5, 15);
+  const HOME = { pos: new THREE.Vector3(13, 5, 15), target: new THREE.Vector3(0, 0, 0) };
+  if (window.matchMedia && window.matchMedia("(max-width: 640px)").matches) HOME.pos.set(17, 7, 20);
+  camera.position.copy(HOME.pos);
   const controls = new THREE.OrbitControls(camera, renderer.domElement);
-  controls.target.set(0, 0, 0);
+  controls.target.copy(HOME.target);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.autoRotateSpeed = 0.6;
 
-  const sceneDots = new THREE.Scene();
-  const sceneChips = new THREE.Scene();
-  const guides = [new THREE.Group(), new THREE.Group()];
-  sceneDots.add(guides[0]); sceneChips.add(guides[1]);
+  const scenes = {}; KINDS.forEach(k => { scenes[k] = new THREE.Scene(); });
 
-  // Dots: crisp round points, sized in world units, no lighting.
-  const dotMat = new THREE.ShaderMaterial({
-    uniforms: { uSize: { value: 0.2 }, uScale: { value: 500 } },
-    vertexShader: `
-      attribute vec3 aColor; uniform float uSize; uniform float uScale; varying vec3 vColor;
-      void main() {
-        vColor = aColor;
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        gl_PointSize = uSize * uScale / -mv.z;
-        gl_Position = projectionMatrix * mv;
-      }`,
-    fragmentShader: `
-      varying vec3 vColor;
-      void main() {
-        vec2 p = gl_PointCoord - 0.5;
-        if (dot(p, p) > 0.25) discard;
-        gl_FragColor = vec4(vColor, 1.0);
-      }`,
+  const dotVS = `
+    attribute vec3 aColor; uniform float uSize; uniform float uScale; varying vec3 vColor;
+    void main() {
+      vColor = aColor;
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_PointSize = max(uSize * uScale / -mv.z, 1.5);
+      gl_Position = projectionMatrix * mv;
+    }`;
+  const dotFS = `
+    uniform float uAlpha; varying vec3 vColor;
+    void main() {
+      vec2 p = gl_PointCoord - 0.5;
+      if (dot(p, p) > 0.25) discard;
+      gl_FragColor = vec4(vColor, uAlpha);
+    }`;
+  const dotMat = new THREE.ShaderMaterial({ uniforms: { uSize: { value: 0.2 }, uScale: { value: 500 }, uAlpha: { value: 1 } }, vertexShader: dotVS, fragmentShader: dotFS });
+  const ghostMat = new THREE.ShaderMaterial({
+    uniforms: { uSize: { value: 0.1 }, uScale: dotMat.uniforms.uScale, uAlpha: { value: 0.13 } },
+    vertexShader: dotVS, fragmentShader: dotFS, transparent: true, depthWrite: false,
   });
-  let dots = null, chips = null, visible = [];
 
-  function yOf(v) { return (v - 0.5) * WORLD; }
+  let disposables = [];
+  const track = o => { disposables.push(o); return o; };
+  let shown = [];          // chips drawn as full marks (pickable)
+  const mains = {};        // kind -> pickable object
 
-  function buildGuides(lvals) {
-    guides.forEach(g => {
-      while (g.children.length) { const c = g.children.pop(); c.geometry.dispose(); c.material.dispose(); }
-      // Neutral axis
-      const ax = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, yOf(0), 0), new THREE.Vector3(0, yOf(1), 0)]);
-      g.add(new THREE.Line(ax, new THREE.LineBasicMaterial({ color: 0x5a5a5a })));
-      // Hue ring at the base, colored with each hue at its most vivid lightness
-      const pts = [], cols = [], R = 0.33 * WORLD * S.stretch;
-      for (let i = 0; i <= 180; i++) {
-        const h = i * 2;
-        let best = 0, bestL = 0.6;
-        for (let L = 0.3; L <= 0.97; L += 0.03) { const c = maxChroma(L, h); if (c > best) { best = c; bestL = L; } }
-        const rgb = oklchToLinear(bestL, best, h).map(v => enc(clamp01(v)));
-        const r = h * Math.PI / 180;
-        pts.push(new THREE.Vector3(R * Math.cos(r), yOf(0) - 0.4, -R * Math.sin(r)));
-        cols.push(...rgb);
-      }
-      const rg = new THREE.BufferGeometry().setFromPoints(pts);
-      rg.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
-      g.add(new THREE.Line(rg, new THREE.LineBasicMaterial({ vertexColors: true })));
-    });
+  // ---------- Data ----------
+  const yOf = v => (v - 0.5) * WORLD;
+  function pos(d) {
+    const r = d.h * Math.PI / 180, R = d.C * WORLD * S.stretch;
+    return [R * Math.cos(r), yOf(d.v), -R * Math.sin(r)];
+  }
+  function markSize() {
+    return S.size * Math.min(WORLD / (S.nL + 1), S.dC * WORLD * S.stretch);
+  }
+  function sliceMax() { return S.slice === "hue" ? S.nH - 1 : S.nL; }
+  function sliceMin() { return S.slice === "hue" ? 0 : 1; }
+  function inSlice(d) {
+    if (S.slice === "none") return true;
+    if (S.slice === "light") return d.i === S.sliceIdx;
+    if (d.C === 0) return true; // the neutral axis belongs to every hue page
+    const step = 360 / S.nH, ph = S.sliceIdx * step;
+    return Math.min(angDist(d.h, ph), angDist(d.h, ph + 180)) < step / 2;
   }
 
   function generate() {
     const out = [];
-    const hues = [];
-    for (let k = 0; k < S.nH; k++) hues.push({ k, h: k * 360 / S.nH });
-    const step = 360 / S.nH;
-    const pageH = S.page * step, compH = (pageH + 180) % 360;
-    const hueShown = h => {
-      if (!S.isolate) return true;
-      const d1 = Math.abs(((h - pageH + 540) % 360) - 180), d2 = Math.abs(((h - compH + 540) % 360) - 180);
-      return Math.min(d1, d2) < step / 2;
-    };
     for (let i = 1; i <= S.nL; i++) {
       const v = i / (S.nL + 1);
       const L = S.lscale === "Lr" ? toeInv(v) : v;
-      if (S.minC <= 0) {
-        const g = enc(clamp01(oklchToLinear(L, 0, 0)[0]));
-        out.push({ v, L, C: 0, h: 0, rgb: [g, g, g], edge: false });
-      }
-      for (const { h } of hues) {
-        if (!hueShown(h)) continue;
+      if (S.minC <= 0) out.push({ i, v, L, C: 0, h: 0, rgb: srgb(L, 0, 0), edge: false });
+      for (let k = 0; k < S.nH; k++) {
+        const h = k * 360 / S.nH;
         let last = 0;
         for (let c = S.dC; c <= 0.45; c += S.dC) {
           const lin = oklchToLinear(L, c, h);
           if (!inGamut(lin)) break;
           last = c;
           if (c + 1e-9 < S.minC) continue;
-          out.push({ v, L, C: c, h, rgb: lin.map(x => enc(clamp01(x))), edge: false });
+          out.push({ i, v, L, C: c, h, rgb: lin.map(x => enc(clamp01(x))), edge: false });
         }
         if (S.edge) {
           const cm = maxChroma(L, h);
-          if (cm - last > S.dC * 0.3 && cm >= S.minC) {
-            out.push({ v, L, C: cm, h, rgb: oklchToLinear(L, cm, h).map(x => enc(clamp01(x))), edge: true });
-          }
+          if (cm - last > S.dC * 0.3 && cm >= S.minC) out.push({ i, v, L, C: cm, h, rgb: srgb(L, cm, h), edge: true });
         }
       }
     }
     return out;
   }
 
-  function pos(d) {
-    const r = d.h * Math.PI / 180, R = d.C * WORLD * S.stretch;
-    return [R * Math.cos(r), yOf(d.v), -R * Math.sin(r)];
+  // ---------- Scene building ----------
+  function textSprite(text, color, worldH) {
+    const cv = document.createElement("canvas"), ctx = cv.getContext("2d");
+    const font = `500 44px "IBM Plex Mono", ui-monospace, monospace`;
+    ctx.font = font;
+    const w = Math.ceil(ctx.measureText(text).width) + 16;
+    cv.width = w; cv.height = 64;
+    ctx.font = font; ctx.fillStyle = color; ctx.textBaseline = "middle"; ctx.fillText(text, 8, 34);
+    const tex = track(new THREE.CanvasTexture(cv));
+    const mat = track(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+    const sp = new THREE.Sprite(mat);
+    sp.scale.set(worldH * w / 64, worldH, 1);
+    return sp;
   }
-  function markSize() {
-    const rowGap = WORLD / (S.nL + 1);
-    const colGap = S.dC * WORLD * S.stretch;
-    return S.size * Math.min(rowGap, colGap);
+
+  function cubeGeometry(s) {
+    const g = track(new THREE.BoxGeometry(s, s, s));
+    // Face order: +x, -x, +y, -y, +z, -z (4 vertices each). Top face keeps the exact color.
+    const shade = [0.86, 0.86, 1.0, 0.62, 0.76, 0.76], cols = [];
+    shade.forEach(f => { for (let j = 0; j < 4; j++) cols.push(f, f, f); });
+    g.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
+    return g;
+  }
+
+  function buildGuides(group, ringData, labelSprites) {
+    const gc = GUIDE[S.bg];
+    const ax = track(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, yOf(0), 0), new THREE.Vector3(0, yOf(1), 0)]));
+    group.add(new THREE.Line(ax, track(new THREE.LineBasicMaterial({ color: gc.line }))));
+    const rg = track(new THREE.BufferGeometry().setFromPoints(ringData.pts));
+    rg.setAttribute("color", new THREE.Float32BufferAttribute(ringData.cols, 3));
+    group.add(new THREE.Line(rg, track(new THREE.LineBasicMaterial({ vertexColors: true }))));
+    if (S.labels) labelSprites.forEach(({ text, p }) => { const sp = textSprite(text, gc.text, 0.32); sp.position.copy(p); group.add(sp); });
+  }
+
+  function ring() {
+    const pts = [], cols = [], R = 0.33 * WORLD * S.stretch;
+    for (let i = 0; i <= 180; i++) {
+      const h = i * 2;
+      let best = 0, bestL = 0.6;
+      for (let L = 0.3; L <= 0.97; L += 0.03) { const c = maxChroma(L, h); if (c > best) { best = c; bestL = L; } }
+      const r = h * Math.PI / 180;
+      pts.push(new THREE.Vector3(R * Math.cos(r), yOf(0) - 0.4, -R * Math.sin(r)));
+      cols.push(...srgb(bestL, best, h));
+    }
+    return { pts, cols, R };
+  }
+
+  function labelsFor(R) {
+    const out = HUE_NAMES.map(([text, h]) => {
+      const r = h * Math.PI / 180, RR = R + 0.7;
+      return { text, p: new THREE.Vector3(RR * Math.cos(r), yOf(0) - 0.4, -RR * Math.sin(r)) };
+    });
+    // Lightness ruler beside the cyan side, where branches are shortest.
+    const r = 200 * Math.PI / 180, RR = 0.2 * WORLD * S.stretch + 0.8;
+    for (let i = 1; i <= S.nL; i++) {
+      if (S.slice === "light" ? i !== S.sliceIdx : (S.nL > 10 && i % 2)) continue;
+      const v = i / (S.nL + 1), L = S.lscale === "Lr" ? toeInv(v) : v;
+      out.push({ text: "L " + L.toFixed(2), p: new THREE.Vector3(RR * Math.cos(r), yOf(v), -RR * Math.sin(r)) });
+    }
+    return out;
+  }
+
+  function branchGeometry(list) {
+    // One line per (lightness, hue) branch, from the axis out to its farthest shown color.
+    const far = new Map();
+    list.forEach(d => {
+      if (d.C === 0) return;
+      const key = d.i + "|" + d.h;
+      if (!far.has(key) || far.get(key).C < d.C) far.set(key, d);
+    });
+    const p = [];
+    far.forEach(d => { const e = pos(d); p.push(0, e[1], 0, ...e); });
+    const g = track(new THREE.BufferGeometry());
+    g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+    return g;
   }
 
   function rebuild() {
-    visible = generate();
-    const n = visible.length;
-    if (dots) { sceneDots.remove(dots); dots.geometry.dispose(); }
-    if (chips) { sceneChips.remove(chips); chips.geometry.dispose(); chips.material.dispose(); }
+    disposables.forEach(o => o.dispose());
+    disposables = [];
+    KINDS.forEach(k => { const sc = scenes[k]; while (sc.children.length) sc.remove(sc.children[0]); });
 
-    const p = new Float32Array(n * 3), c = new Float32Array(n * 3);
-    visible.forEach((d, i) => { p.set(pos(d), i * 3); c.set(d.rgb, i * 3); });
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(p, 3));
-    g.setAttribute("aColor", new THREE.BufferAttribute(c, 3));
-    dots = new THREE.Points(g, dotMat);
-    sceneDots.add(dots);
-
+    const all = generate();
+    shown = all.filter(inSlice);
+    // For a lightness plane, ghost only the levels below it so nothing sits between you and the slice.
+    const ghosts = S.slice !== "none" && S.others === "ghost"
+      ? all.filter(d => !inSlice(d) && (S.slice !== "light" || d.i < S.sliceIdx)) : [];
     const s = markSize();
     dotMat.uniforms.uSize.value = s;
-    const plane = new THREE.PlaneGeometry(s, s);
-    chips = new THREE.InstancedMesh(plane, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), Math.max(n, 1));
-    chips.count = n;
-    const o = new THREE.Object3D(), col = new THREE.Color();
-    visible.forEach((d, i) => {
-      o.position.set(...pos(d));
-      o.rotation.set(0, d.h * Math.PI / 180, 0); // chip lies in its hue page, like a Munsell leaf
-      o.updateMatrix();
-      chips.setMatrixAt(i, o.matrix);
-      chips.setColorAt(i, col.setRGB(d.rgb[0], d.rgb[1], d.rgb[2]));
-    });
-    chips.instanceMatrix.needsUpdate = true;
-    if (chips.instanceColor) chips.instanceColor.needsUpdate = true;
-    sceneChips.add(chips);
+    ghostMat.uniforms.uSize.value = Math.max(s * 0.6, 0.04);
 
-    document.getElementById("count").textContent = `${n.toLocaleString()} colors shown`;
+    const rd = ring();
+    const labels = labelsFor(rd.R);
+    const branchG = S.branches ? branchGeometry(shown) : null;
+    const branchMat = track(new THREE.LineBasicMaterial({ color: GUIDE[S.bg].line, transparent: true, opacity: 0.45 }));
+
+    // Shared buffers
+    const n = shown.length;
+    const P = new Float32Array(n * 3), Cc = new Float32Array(n * 3);
+    shown.forEach((d, i) => { P.set(pos(d), i * 3); Cc.set(d.rgb, i * 3); });
+    let ghostG = null;
+    if (ghosts.length) {
+      const gp = new Float32Array(ghosts.length * 3), gc = new Float32Array(ghosts.length * 3);
+      ghosts.forEach((d, i) => { gp.set(pos(d), i * 3); gc.set(d.rgb, i * 3); });
+      ghostG = track(new THREE.BufferGeometry());
+      ghostG.setAttribute("position", new THREE.BufferAttribute(gp, 3));
+      ghostG.setAttribute("aColor", new THREE.BufferAttribute(gc, 3));
+    }
+
+    const o = new THREE.Object3D(), col = new THREE.Color();
+    function instanced(geom, mat, flat) {
+      const m = new THREE.InstancedMesh(geom, mat, Math.max(n, 1));
+      m.count = n;
+      shown.forEach((d, i) => {
+        o.position.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]);
+        // Align with its hue page; on a lightness slice, chips lie flat so they face a top-down view.
+        if (flat) o.rotation.set(-Math.PI / 2, 0, d.h * Math.PI / 180);
+        else o.rotation.set(0, d.h * Math.PI / 180, 0);
+        o.updateMatrix();
+        m.setMatrixAt(i, o.matrix);
+        m.setColorAt(i, col.setRGB(d.rgb[0], d.rgb[1], d.rgb[2]));
+      });
+      m.instanceMatrix.needsUpdate = true;
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      return m;
+    }
+
+    KINDS.forEach(kind => {
+      const sc = scenes[kind], g = new THREE.Group();
+      sc.add(g);
+      buildGuides(g, rd, labels);
+      if (branchG) g.add(new THREE.LineSegments(branchG, branchMat));
+      if (ghostG) g.add(new THREE.Points(ghostG, ghostMat));
+      let main;
+      if (kind === "dots") {
+        const dg = track(new THREE.BufferGeometry());
+        dg.setAttribute("position", new THREE.BufferAttribute(P, 3));
+        dg.setAttribute("aColor", new THREE.BufferAttribute(Cc, 3));
+        main = new THREE.Points(dg, dotMat);
+      } else if (kind === "cubes") {
+        main = instanced(cubeGeometry(s), track(new THREE.MeshBasicMaterial({ vertexColors: true })));
+      } else {
+        main = instanced(track(new THREE.PlaneGeometry(s, s)), track(new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), S.slice === "light");
+      }
+      g.add(main);
+      mains[kind] = main;
+    });
+
+    const ghostNote = ghosts.length ? ` · ${ghosts.length.toLocaleString()} ghosted` : "";
+    document.getElementById("count").textContent = `${n.toLocaleString()} colors shown${ghostNote}`;
   }
 
   // ---------- Layout & render ----------
   let W = 1, H = 1;
-  const $tagR = document.getElementById("tagRight");
+  const tagsEl = document.getElementById("tags");
   function resize() {
     W = stage.clientWidth || window.innerWidth; H = stage.clientHeight || window.innerHeight;
     renderer.setSize(W, H);
   }
-  // On wide screens the 3D views use the space left of the control panel.
   function usableWidth() { return W > 640 ? Math.max(W - 320, W * 0.5) : W; }
   function viewports() {
     const U = usableWidth();
-    if (S.view === "both") return [{ scene: sceneDots, x: 0, w: U / 2, kind: "dots" }, { scene: sceneChips, x: U / 2, w: U - U / 2, kind: "chips" }];
-    return [{ scene: S.view === "dots" ? sceneDots : sceneChips, x: 0, w: U, kind: S.view }];
+    const kinds = S.compare ? KINDS : [S.mark];
+    const w = U / kinds.length;
+    return kinds.map((kind, i) => ({ kind, x: Math.round(i * w), w: Math.round((i + 1) * w) - Math.round(i * w) }));
   }
-  function render() {
-    controls.autoRotate = S.spin;
+  let tagKey = "";
+  function syncTags(vps) {
+    const key = vps.map(v => v.kind + v.x).join() + W;
+    if (key === tagKey) return;
+    tagKey = key;
+    tagsEl.innerHTML = "";
+    if (vps.length < 2) return;
+    vps.forEach(v => {
+      const t = document.createElement("div");
+      t.className = "tag"; t.textContent = v.kind;
+      t.style.left = (v.x + 14) + "px";
+      tagsEl.appendChild(t);
+    });
+  }
+
+  let tween = null;
+  function flyTo(p, t) {
+    if (reduceMotion) { camera.position.copy(p); controls.target.copy(t); return; }
+    tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: p.clone(), t1: t.clone(), start: performance.now() };
+  }
+
+  function render(now) {
+    if (tween) {
+      const k = Math.min(1, (now - tween.start) / 700), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      camera.position.lerpVectors(tween.p0, tween.p1, e);
+      controls.target.lerpVectors(tween.t0, tween.t1, e);
+      if (k === 1) tween = null;
+    }
+    controls.autoRotate = S.spin && !tween;
     controls.update();
     const pr = renderer.getPixelRatio();
     const bg = new THREE.Color(BG[S.bg]);
-    sceneDots.background = bg; sceneChips.background = bg;
     const vps = viewports();
+    syncTags(vps);
     const usedW = vps[vps.length - 1].x + vps[vps.length - 1].w;
     if (usedW < W) { renderer.setViewport(usedW, 0, W - usedW, H); renderer.setScissor(usedW, 0, W - usedW, H); renderer.setClearColor(bg); renderer.clear(); }
-    $tagR.style.left = (usableWidth() / 2 + 14) + "px";
+    dotMat.uniforms.uScale.value = (H * pr) / (2 * Math.tan(camera.fov * Math.PI / 360));
     for (const vp of vps) {
+      scenes[vp.kind].background = bg;
       camera.aspect = vp.w / H; camera.updateProjectionMatrix();
-      dotMat.uniforms.uScale.value = (H * pr) / (2 * Math.tan(camera.fov * Math.PI / 360));
       renderer.setViewport(vp.x, 0, vp.w, H);
       renderer.setScissor(vp.x, 0, vp.w, H);
-      renderer.render(vp.scene, camera);
+      renderer.render(scenes[vp.kind], camera);
     }
     requestAnimationFrame(render);
   }
@@ -365,13 +514,13 @@ h1 { margin: 4px 0 0; font-size: 19px; font-weight: 600; letter-spacing: -0.01em
     const rect = renderer.domElement.getBoundingClientRect();
     const x = ev.clientX - rect.left, y = ev.clientY - rect.top;
     const vp = viewports().find(v => x >= v.x && x < v.x + v.w);
-    if (!vp) return;
+    if (!vp || !mains[vp.kind]) return;
     camera.aspect = vp.w / H; camera.updateProjectionMatrix();
     ray.setFromCamera({ x: ((x - vp.x) / vp.w) * 2 - 1, y: -(y / H) * 2 + 1 }, camera);
-    ray.params.Points.threshold = markSize() / 2;
-    const hit = ray.intersectObject(vp.kind === "dots" ? dots : chips)[0];
+    ray.params.Points.threshold = Math.max(markSize() / 2, 0.05);
+    const hit = ray.intersectObject(mains[vp.kind])[0];
     if (!hit) return;
-    const d = visible[vp.kind === "dots" ? hit.index : hit.instanceId];
+    const d = shown[vp.kind === "dots" ? hit.index : hit.instanceId];
     if (!d) return;
     const hex = toHex(d.rgb);
     document.getElementById("sw").style.background = hex;
@@ -381,45 +530,85 @@ h1 { margin: 4px 0 0; font-size: 19px; font-weight: 600; letter-spacing: -0.01em
   renderer.domElement.addEventListener("pointermove", pick);
   renderer.domElement.addEventListener("pointerdown", pick);
 
+  // ---------- Slice camera ----------
+  function faceSlice() {
+    const dist = 18 * (W <= 640 ? 1.25 : 1);
+    if (S.slice === "hue") {
+      // Look straight at the leaf with the chosen hue on the right and its complement on the left.
+      const h = S.sliceIdx * 360 / S.nH * Math.PI / 180;
+      flyTo(new THREE.Vector3(Math.sin(h) * dist, 0, Math.cos(h) * dist), new THREE.Vector3(0, 0, 0));
+    } else if (S.slice === "light") {
+      const y = yOf(S.sliceIdx / (S.nL + 1));
+      flyTo(new THREE.Vector3(0.001, y + dist * 0.75, 0.01), new THREE.Vector3(0, y, 0));
+    }
+  }
+
   // ---------- UI wiring ----------
   const $ = id => document.getElementById(id);
-  const fmt = { nL: v => v, dC: v => v.toFixed(3), nH: v => `${v} (${(360 / v).toFixed(1)}° apart)`, size: v => `${v.toFixed(2)}×`, stretch: v => `${v.toFixed(1)}×`, minC: v => v.toFixed(2), page: v => `${(v * 360 / S.nH).toFixed(0)}° + ${((v * 360 / S.nH + 180) % 360).toFixed(0)}°` };
-  function syncOutputs() {
-    ["nL", "dC", "nH", "size", "stretch", "minC", "page"].forEach(k => { $(k + "Out").textContent = fmt[k](S[k]); });
-    $("pageRow").hidden = !S.isolate;
-    $("tagLeft").hidden = $("tagRight").hidden = S.view !== "both";
+  const sliceText = () => {
+    if (S.slice === "hue") { const h = S.sliceIdx * 360 / S.nH; return `${h.toFixed(0)}° + ${((h + 180) % 360).toFixed(0)}°`; }
+    const v = S.sliceIdx / (S.nL + 1); return `level ${S.sliceIdx} · L ${(S.lscale === "Lr" ? toeInv(v) : v).toFixed(2)}`;
+  };
+  const fmt = {
+    nL: v => v, dC: v => v.toFixed(3), nH: v => `${v} (${(360 / v).toFixed(1)}° apart)`,
+    size: v => `${v.toFixed(2)}×`, stretch: v => `${v.toFixed(1)}×`, minC: v => v.toFixed(2), sliceIdx: () => sliceText(),
+  };
+  function clampSlice() {
+    const el = $("sliceIdx");
+    el.min = sliceMin(); el.max = sliceMax();
+    S.sliceIdx = Math.min(Math.max(S.sliceIdx, sliceMin()), sliceMax());
+    el.value = S.sliceIdx;
   }
-  const rebuildKeys = new Set(["nL", "dC", "nH", "minC", "page", "size", "stretch"]);
-  ["nL", "dC", "nH", "size", "stretch", "minC", "page"].forEach(k => {
+  function syncOutputs() {
+    ["nL", "dC", "nH", "size", "stretch", "minC", "sliceIdx"].forEach(k => { $(k + "Out").textContent = fmt[k](S[k]); });
+    const sliced = S.slice !== "none";
+    $("sliceRow").hidden = !sliced;
+    $("othersSeg").hidden = !sliced;
+    $("face").disabled = !sliced;
+    $("sliceLabel").textContent = S.slice === "hue" ? "Hue page (and its complement)" : "Lightness level";
+  }
+  ["nL", "dC", "nH", "size", "stretch", "minC", "sliceIdx"].forEach(k => {
     $(k).addEventListener("input", e => {
       S[k] = parseFloat(e.target.value);
-      if (k === "nH") { $("page").max = S.nH - 1; if (S.page > S.nH - 1) { S.page = S.nH - 1; $("page").value = S.page; } }
+      if (k === "nL" || k === "nH") clampSlice();
       syncOutputs();
-      if (k === "stretch") buildGuides();
-      if (rebuildKeys.has(k)) rebuild();
+      rebuild();
     });
   });
-  $("edge").addEventListener("change", e => { S.edge = e.target.checked; rebuild(); });
-  $("isolate").addEventListener("change", e => { S.isolate = e.target.checked; syncOutputs(); rebuild(); });
-  $("spin").addEventListener("change", e => { S.spin = e.target.checked; });
-  function segment(attr, key, after) {
-    document.querySelectorAll(`[data-${attr}]`).forEach(btn => btn.addEventListener("click", () => {
-      S[key] = btn.dataset[attr];
-      document.querySelectorAll(`[data-${attr}]`).forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
-      syncOutputs();
+  [["edge", true], ["branches", true], ["labels", true], ["spin", false], ["compare", false]].forEach(([k, needsRebuild]) => {
+    $(k).addEventListener("change", e => { S[k] = e.target.checked; if (needsRebuild) rebuild(); });
+  });
+  function segment(attr, after) {
+    const btns = document.querySelectorAll(`[data-${attr}]`);
+    btns.forEach(btn => btn.addEventListener("click", () => {
+      S[attr] = btn.dataset[attr];
+      btns.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
       if (after) after();
+      syncOutputs();
     }));
   }
-  segment("view", "view");
-  segment("lscale", "lscale", rebuild);
-  segment("bg", "bg");
+  segment("mark", () => { if (S.compare) { S.compare = false; $("compare").checked = false; } });
+  // Each slice type remembers its own position.
+  const sliceMem = { none: 0, hue: 0, light: 5 };
+  let prevSlice = S.slice;
+  segment("slice", () => {
+    sliceMem[prevSlice] = S.sliceIdx;
+    S.sliceIdx = sliceMem[S.slice];
+    prevSlice = S.slice;
+    clampSlice(); rebuild();
+  });
+  segment("others", rebuild);
+  segment("lscale", rebuild);
+  segment("bg", rebuild);
+  $("face").addEventListener("click", faceSlice);
+  $("resetView").addEventListener("click", () => flyTo(HOME.pos, HOME.target));
 
-  if (window.matchMedia && window.matchMedia("(max-width: 640px)").matches) camera.position.set(17, 7, 20);
   window.addEventListener("resize", resize);
   resize();
-  buildGuides();
+  clampSlice();
   syncOutputs();
   rebuild();
-  render();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => rebuild());
+  requestAnimationFrame(render);
 })();
 </script>
