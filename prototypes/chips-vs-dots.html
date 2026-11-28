@@ -554,18 +554,36 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
     });
   }
 
+  // Camera moves travel on an arc around the target (radius, polar angle and azimuth interpolated
+  // separately), so they never cut through the solid. Azimuth takes the short way round, and
+  // keepAzimuth lets an overhead move keep the direction you were already facing instead of snapping.
   let tween = null;
-  function flyTo(p, t) {
-    if (reduceMotion) { camera.position.copy(p); controls.target.copy(t); return; }
-    tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: p.clone(), t1: t.clone(), start: performance.now() };
+  const POLAR_MIN = 0.02, POLAR_MAX = Math.PI - 0.02;
+  function flyTo(p, t, keepAzimuth) {
+    const from = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    const to = new THREE.Spherical().setFromVector3(p.clone().sub(t));
+    if (keepAzimuth) to.theta = from.theta;
+    to.phi = Math.min(POLAR_MAX, Math.max(POLAR_MIN, to.phi));
+    const dTheta = ((to.theta - from.theta + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
+    if (reduceMotion) {
+      controls.target.copy(t);
+      camera.position.setFromSpherical(to).add(t);
+      return;
+    }
+    tween = { from, to, dTheta, t0: controls.target.clone(), t1: t.clone(), start: performance.now() };
   }
+  const tweenSph = new THREE.Spherical();
 
   const tmpV = new THREE.Vector3();
   function render(now) {
     if (tween) {
       const k = Math.min(1, (now - tween.start) / 700), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-      camera.position.lerpVectors(tween.p0, tween.p1, e);
       controls.target.lerpVectors(tween.t0, tween.t1, e);
+      tweenSph.set(
+        tween.from.radius + (tween.to.radius - tween.from.radius) * e,
+        tween.from.phi + (tween.to.phi - tween.from.phi) * e,
+        tween.from.theta + tween.dTheta * e);
+      camera.position.setFromSpherical(tweenSph).add(controls.target);
       if (k === 1) tween = null;
     }
     controls.autoRotate = S.spin && !tween;
@@ -720,7 +738,7 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
       flyTo(new THREE.Vector3(Math.sin(h) * dist, 0, Math.cos(h) * dist), new THREE.Vector3(0, 0, 0));
     } else if (S.slice === "light") {
       const y = yOf(S.sliceLevel);
-      flyTo(new THREE.Vector3(0.001, y + dist * 0.7, 0.01), new THREE.Vector3(0, y, 0));
+      flyTo(new THREE.Vector3(0, y + dist * 0.7, 0), new THREE.Vector3(0, y, 0), true);
     }
   }
 
