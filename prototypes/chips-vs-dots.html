@@ -136,7 +136,7 @@ details.adv .row { margin-bottom: 8px; }
     </div>
     <div class="readout">
       <div class="swatch" id="selSw"></div>
-      <div><span class="k">Selected</span><code id="selHex">—</code><code id="selLch">Click a color to select it</code></div>
+      <div><span class="k" id="selKey">Selected</span><code id="selHex">—</code><code id="selLch">Click a color to select it. Click empty space or press Esc to clear.</code></div>
     </div>
     <dl class="names" id="selNames" hidden></dl>
     <div class="btns">
@@ -224,8 +224,8 @@ details.adv .row { margin-bottom: 8px; }
     <label class="check"><input id="labels" type="checkbox" checked> Hue and lightness labels</label>
     <label class="check"><input id="edge" type="checkbox" checked> Add a mark at the exact gamut edge</label>
     <div class="seg" role="group" aria-label="Background">
-      <button data-bg="studio" aria-pressed="false">Studio</button>
-      <button data-bg="gray" aria-pressed="true">Gray</button>
+      <button data-bg="studio" aria-pressed="true">Studio</button>
+      <button data-bg="gray" aria-pressed="false">Gray</button>
       <button data-bg="flat" aria-pressed="false">Flat</button>
       <button data-bg="black" aria-pressed="false">Black</button>
       <button data-bg="white" aria-pressed="false">White</button>
@@ -279,7 +279,7 @@ details.adv .row { margin-bottom: 8px; }
     mark: "chips", compare: false, slice: "hue", sliceHue: 135, sliceLevel: 18, others: "ghost",
     nL: 20, dC: 0.03, nH: 24, lscale: "Lr",
     size: 0.4, gamma: 0.65, core: 0, stretch: 2,
-    branches: true, labels: true, edge: true, bg: "gray", spin: false,
+    branches: true, labels: true, edge: true, bg: "studio", spin: false,
     tones: new Set(), borderline: true, warmPole: 56, heatBlend: 0.35, width: 1, pmode: "gray",
   };
   let modelVersion = 0;
@@ -690,24 +690,33 @@ details.adv .row { margin-bottom: 8px; }
 
   // Colors to outline: the plane's two colors and the selected one, each drawn once. Where a target is one of
   // the marks on screen, use that mark so the outline sits exactly on it and turns the same way.
+  //   - the selected color gets a solid outline, but only when it is one of the colors in the current view
+  //   - a two-color plane's two colors get dashed outlines (they define the plane; they are not "selected")
+  const sameColor = (p, q) => Math.abs(p.L - q.L) < 1e-4 && Math.abs(p.C - q.C) < 1e-4 && (p.C === 0 || angDist(p.h, q.h) < 0.05);
+  let selectedInView = false;
   function outlineTargets(main) {
-    const wanted = [];
-    if (S.slice === "plane" && planeDef) wanted.push({ ...planeDef.a, i: iOfL(planeDef.a.L) }, { ...planeDef.b, i: iOfL(planeDef.b.L) });
-    if (selected) wanted.push(selected);
-    const same = (p, q) => Math.abs(p.L - q.L) < 1e-4 && Math.abs(p.C - q.C) < 1e-4 && (p.C === 0 || angDist(p.h, q.h) < 0.05);
     const out = [];
-    wanted.forEach(w => {
-      if (out.some(o => same(o, w))) return;
-      out.push(main.find(m => same(m, w)) || w);
-    });
+    const selOnScreen = selected && main.find(m => sameColor(m, selected));
+    selectedInView = !!selOnScreen;
+    if (selOnScreen) out.push({ d: selOnScreen, dashed: false });
+    if (S.slice === "plane" && planeDef) {
+      [planeDef.a, planeDef.b].forEach(c => {
+        if (selOnScreen && sameColor(selOnScreen, c)) return; // already outlined as the selection
+        out.push({ d: main.find(m => sameColor(m, c)) || { ...c, i: iOfL(c.L) }, dashed: true });
+      });
+    }
     return out;
   }
   // The outline has the mark's own proportions, a little larger: a thin frame around a chip, a cube around a cube.
   const OUTLINE_BOX = { spheres: [1.45, 1.45, 1.45], cubes: [1.55, 1.55, 1.55], chips: [1.7, 1.7, 0.6] };
-  function selectionOutline(kind, s, d, flat) {
+  function selectionOutline(kind, s, d, flat, dashed) {
     const [bx, by, bz] = OUTLINE_BOX[kind];
     const box = track(new THREE.EdgesGeometry(new THREE.BoxGeometry(s * bx, s * by, s * bz)));
-    const ln = new THREE.LineSegments(box, track(new THREE.LineBasicMaterial({ color: GUIDE[S.bg].sel })));
+    const mat = dashed
+      ? new THREE.LineDashedMaterial({ color: GUIDE[S.bg].sel, dashSize: s * 0.22, gapSize: s * 0.16 })
+      : new THREE.LineBasicMaterial({ color: GUIDE[S.bg].sel });
+    const ln = new THREE.LineSegments(box, track(mat));
+    if (dashed) ln.computeLineDistances();
     ln.position.set(...pos(d));
     orient(ln, d, flat);
     return ln;
@@ -745,9 +754,10 @@ details.adv .row { margin-bottom: 8px; }
         g.add(gmesh);
         ghostMeshes.push(gmesh);
       }
-      outlineTargets(main).forEach(d => g.add(selectionOutline(kind, s, d, kind === "chips" && flatChips)));
+      outlineTargets(main).forEach(t => g.add(selectionOutline(kind, s, t.d, kind === "chips" && flatChips, t.dashed)));
     });
 
+    $("selKey").textContent = selected && !selectedInView ? "Selected · not in this view" : "Selected";
     const ghostNote = ghosts.length ? ` · ${ghosts.length.toLocaleString()} ghosted` : "";
     const toneNote = S.tones.size ? ` in ${TONES.filter(t => S.tones.has(t.id)).map(t => t.name).join(", ")}` : "";
     document.getElementById("count").textContent = `${main.length.toLocaleString()} colors shown${toneNote}${ghostNote}`;
@@ -936,9 +946,10 @@ details.adv .row { margin-bottom: 8px; }
   }
   const TITLE_INK = { studio: "#151515", gray: "#151515", flat: "#151515", black: "#ececec", white: "#1c1c1c" };
   function showTitle() {
+    // The title keeps the last selected color when the selection is cleared, so it never just vanishes.
     const d = selected, nick = d && nearestName("fun", d);
-    $("title").hidden = !nick;
-    if (!nick) return;
+    if (!nick) { $("title").style.color = TITLE_INK[S.bg]; return; }
+    $("title").hidden = false;
     $("titleName").textContent = nick.name;
     $("titleSw").style.background = toHex(d.rgb);
     $("title").style.color = TITLE_INK[S.bg];
@@ -948,7 +959,7 @@ details.adv .row { margin-bottom: 8px; }
     showTitle();
     $("selSw").style.background = d ? toHex(d.rgb) : "transparent";
     $("selHex").textContent = d ? toHex(d.rgb) + (d.edge ? " · gamut edge" : "") : "—";
-    $("selLch").textContent = d ? describe(d) : "Click a color to select it";
+    $("selLch").textContent = d ? describe(d) : "Click a color to select it. Click empty space or press Esc to clear.";
     $("selHue").disabled = !d || d.C === 0;
     const dl = $("selNames");
     dl.innerHTML = "";
@@ -982,7 +993,10 @@ details.adv .row { margin-bottom: 8px; }
   renderer.domElement.addEventListener("pointerup", ev => {
     if (!downAt || Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > 5) return;
     const d = pickAt(ev.clientX, ev.clientY);
-    if (!d) return;
+    if (!d) {
+      if (!pickingSecond && selected) { selected = null; showSelected(); rebuild(); }
+      return;
+    }
     if (pickingSecond && selected) {
       setPicking(false);
       if (Math.abs(d.L - selected.L) + Math.abs(d.C - selected.C) + angDist(d.h, selected.h) / 360 < 1e-6) return;
@@ -1137,7 +1151,11 @@ details.adv .row { margin-bottom: 8px; }
     b.textContent = on ? "Now click a second color (Esc cancels)" : "Plane through it and a second color";
   }
   $("selPlane").addEventListener("click", () => setPicking(!pickingSecond && !!selected));
-  window.addEventListener("keydown", e => { if (e.key === "Escape" && pickingSecond) setPicking(false); });
+  window.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (pickingSecond) setPicking(false);
+    else if (selected) { selected = null; showSelected(); rebuild(); }
+  });
   segment("pmode", () => { rebuild(); faceSlice(); });
   $("selLight").addEventListener("click", () => {
     if (!selected) return;
@@ -1159,16 +1177,19 @@ details.adv .row { margin-bottom: 8px; }
     if (o.slice === "plane") o.slice = "none"; // a two-color plane needs its two colors, so it isn't saved
     return o;
   }
+  const START_SLICES = ["hue", "light", "plane"];
   function applySettings(o) {
+    // slice: "random" picks a hue page, a lightness level or a two-color plane through the random start color.
+    const randomSlice = o.slice === "random";
     SETTING_KEYS.forEach(k => {
       if (!(k in o)) return;
       if (k === "tones") S.tones = new Set(o.tones);
       else S[k] = o[k];
     });
+    if (randomSlice) S.slice = START_SLICES[Math.floor(Math.random() * START_SLICES.length)];
     RANGE_KEYS.forEach(k => { $(k).value = S[k]; });
     CHECK_KEYS.forEach(k => { $(k).checked = !!S[k]; });
     SEG_KEYS.forEach(k => setSeg(k, S[k]));
-    if (S.slice === "plane" && !planeDef) setSeg("slice", "none");
     modelVersion++;
     randomStart();
   }
@@ -1179,6 +1200,13 @@ details.adv .row { margin-bottom: 8px; }
     selected = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
     if (selected && S.slice === "hue") S.sliceHue = selected.h;
     if (selected && S.slice === "light") S.sliceLevel = selected.i;
+    if (S.slice === "plane") {
+      // Pair it with a second random color that is clearly different in hue or lightness.
+      const others = pool.filter(d => selected && (angDist(d.h, selected.h) > 40 || Math.abs(d.L - selected.L) > 0.15));
+      const b = others.length ? others[Math.floor(Math.random() * others.length)] : null;
+      planeDef = selected && b ? { a: snap(selected), b: snap(b) } : null;
+      if (!planeDef) setSeg("slice", "none");
+    }
     syncSliceSlider(); syncOutputs(); showSelected(); rebuild();
     if (S.slice !== "none") faceSlice(true);
   }

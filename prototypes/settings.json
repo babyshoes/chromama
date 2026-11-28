@@ -1,7 +1,7 @@
 {
   "mark": "chips",
   "compare": false,
-  "slice": "hue",
+  "slice": "random",
   "sliceHue": 135,
   "sliceLevel": 18,
   "others": "ghost",
@@ -16,7 +16,7 @@
   "branches": true,
   "labels": true,
   "edge": true,
-  "bg": "gray",
+  "bg": "studio",
   "spin": false,
   "tones": [],
   "borderline": true,
