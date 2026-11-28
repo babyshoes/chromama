@@ -83,7 +83,10 @@ All three are easy to render with one instanced mesh, so performance isn't a con
 ### 3.2 Layout choices
 - **Hue orientation.** Should hue page 0 start at red (as on a color wheel) or at Munsell's 5R? Cosmetic, but it affects labels.
 - **Polar grid side effect.** At high chroma, chips on neighboring hue pages are physically farther apart than at low chroma, just like in a physical Munsell tree. That's faithful, but it looks sparse at the rim. One option is **"equal arc" mode**, which adds more hue samples at higher chroma so spacing stays even. **❓Q3:** strict Munsell-style pages (clean radial "leaves"), or even-density sampling (looks more like a solid)? Pages are easier to read; I'd default to pages.
-- **Chip shape.** Flat square chips facing outward (most Munsell-like), small cubes, or spheres.
+- **Mark shape.** "Chip" is Munsell's term: each sample in the Book of Color is a small painted rectangle. Here a chip is one sampled color, whatever shape it's drawn as. Two candidates, compared side by side in `prototypes/chips-vs-dots.html`:
+  - **Chips:** flat squares lying in their hue page, so the solid reads as radial "leaves", like Munsell's tree. Edge-on leaves get thin when you orbit.
+  - **Dots:** round points that always face the camera. More compact, and they read the same from every angle, but you lose the page structure.
+  Decide after trying the prototype.
 - **Gamut edge chip.** Optionally add one extra chip per (L, h) at the exact max chroma, so the true boundary is visible even when it falls between grid steps.
 
 ### 3.3 UI controls (proposed)
