@@ -147,8 +147,8 @@ details.adv .row { margin-bottom: 8px; }
   <div class="group">
     <div class="eyebrow">Slice</div>
     <div class="seg" role="group" aria-label="Slice">
-      <button data-slice="none" aria-pressed="true">Whole solid</button>
-      <button data-slice="hue" aria-pressed="false">Hue page</button>
+      <button data-slice="none" aria-pressed="false">Whole solid</button>
+      <button data-slice="hue" aria-pressed="true">Hue page</button>
       <button data-slice="light" aria-pressed="false">Lightness</button>
     </div>
     <div class="row" id="sliceRow" hidden><label for="sliceVal" id="sliceLabel">Hue page</label><output id="sliceValOut"></output><input id="sliceVal" type="range" min="0" max="359" step="1" value="0"></div>
@@ -166,8 +166,8 @@ details.adv .row { margin-bottom: 8px; }
     <div class="eyebrow">Mark</div>
     <div class="seg" role="group" aria-label="Mark style">
       <button data-mark="spheres" aria-pressed="false">Spheres</button>
-      <button data-mark="cubes" aria-pressed="true">Cubes</button>
-      <button data-mark="chips" aria-pressed="false">Chips</button>
+      <button data-mark="cubes" aria-pressed="false">Cubes</button>
+      <button data-mark="chips" aria-pressed="true">Chips</button>
     </div>
     <label class="check"><input id="compare" type="checkbox"> Compare all three side by side</label>
     <p class="sub">All marks are shaded so the brightest face, or the brightest point on a sphere, shows the exact color. Chips are thick tiles lying in their hue page, like the leaves of a Munsell tree.</p>
@@ -187,9 +187,9 @@ details.adv .row { margin-bottom: 8px; }
   <div class="group">
     <div class="eyebrow">Spacing</div>
     <div class="row"><label for="size">Mark size</label><output id="sizeOut"></output><input id="size" type="range" min="0.1" max="1" step="0.05" value="0.4"></div>
-    <div class="row"><label for="gamma">Radial spacing</label><output id="gammaOut"></output><input id="gamma" type="range" min="0.4" max="1" step="0.05" value="0.7"></div>
-    <div class="row"><label for="core">Core gap</label><output id="coreOut"></output><input id="core" type="range" min="0" max="1.5" step="0.05" value="0.35"></div>
-    <div class="row"><label for="stretch">Chroma stretch</label><output id="stretchOut"></output><input id="stretch" type="range" min="1" max="3" step="0.1" value="1"></div>
+    <div class="row"><label for="gamma">Radial spacing</label><output id="gammaOut"></output><input id="gamma" type="range" min="0.4" max="1" step="0.05" value="0.65"></div>
+    <div class="row"><label for="core">Core gap</label><output id="coreOut"></output><input id="core" type="range" min="0" max="1.5" step="0.05" value="0"></div>
+    <div class="row"><label for="stretch">Chroma stretch</label><output id="stretchOut"></output><input id="stretch" type="range" min="1" max="3" step="0.1" value="2"></div>
     <p class="sub">The black and white poles sit at the ends of the gray axis. Radial spacing 1 is linear in chroma. Lower values spread the crowded inner rings and pull the outer ones in. Core gap starts the branches a little away from the gray axis, the way Munsell's tree does. Fewer lightness levels make a shorter tree with the same level spacing.</p>
   </div>
 
@@ -199,8 +199,8 @@ details.adv .row { margin-bottom: 8px; }
     <label class="check"><input id="labels" type="checkbox" checked> Hue and lightness labels</label>
     <label class="check"><input id="edge" type="checkbox" checked> Add a mark at the exact gamut edge</label>
     <div class="seg" role="group" aria-label="Background">
-      <button data-bg="studio" aria-pressed="true">Studio</button>
-      <button data-bg="gray" aria-pressed="false">Gray</button>
+      <button data-bg="studio" aria-pressed="false">Studio</button>
+      <button data-bg="gray" aria-pressed="true">Gray</button>
       <button data-bg="flat" aria-pressed="false">Flat</button>
       <button data-bg="black" aria-pressed="false">Black</button>
       <button data-bg="white" aria-pressed="false">White</button>
@@ -251,10 +251,10 @@ details.adv .row { margin-bottom: 8px; }
 
   // ---------- State ----------
   const S = {
-    mark: "cubes", compare: false, slice: "none", sliceHue: 30, sliceLevel: 10, others: "ghost",
+    mark: "chips", compare: false, slice: "hue", sliceHue: 135, sliceLevel: 18, others: "ghost",
     nL: 20, dC: 0.03, nH: 24, lscale: "Lr",
-    size: 0.4, gamma: 0.7, core: 0.35, stretch: 1,
-    branches: true, labels: true, edge: true, bg: "studio", spin: false,
+    size: 0.4, gamma: 0.65, core: 0, stretch: 2,
+    branches: true, labels: true, edge: true, bg: "gray", spin: false,
     tones: new Set(), borderline: true, warmPole: 56, heatBlend: 0.35, width: 1,
   };
   let modelVersion = 0;
