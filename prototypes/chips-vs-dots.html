@@ -206,6 +206,12 @@ details.adv .row { margin-bottom: 8px; }
       <button data-bg="white" aria-pressed="false">White</button>
     </div>
     <label class="check"><input id="spin" type="checkbox"> Slow spin</label>
+    <div class="btns">
+      <button class="btn" id="copySettings">Copy settings</button>
+      <button class="btn" id="resetSettings">Reset to defaults</button>
+    </div>
+    <p class="sub" id="settingsNote" hidden></p>
+    <textarea id="settingsText" readonly rows="6" hidden aria-label="Current settings as JSON" style="width:100%;font:11.5px/1.4 var(--font-mono);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:6px;resize:vertical"></textarea>
     <div class="count" id="count"></div>
     <p class="sub">Names: ISCC–NBS (public domain), color-name-list by David Aerne (MIT), xkcd color survey by Randall Munroe (CC0), Name That Color by Chirag Mehta. "≈" means no name in that list is very close.</p>
   </div>
@@ -975,6 +981,51 @@ details.adv .row { margin-bottom: 8px; }
   $("selLight").addEventListener("click", () => {
     if (!selected) return;
     S.sliceLevel = selected.i; setSeg("slice", "light"); syncSliceSlider(); syncOutputs(); rebuild(); faceSlice();
+  });
+
+  // ---------- Settings: defaults come from settings.json next to the page ----------
+  const SETTING_KEYS = ["mark", "compare", "slice", "sliceHue", "sliceLevel", "others", "nL", "dC", "nH", "lscale",
+    "size", "gamma", "core", "stretch", "branches", "labels", "edge", "bg", "spin", "tones", "borderline",
+    "warmPole", "heatBlend", "width"];
+  const RANGE_KEYS = ["nL", "dC", "nH", "size", "gamma", "core", "stretch", "warmPole", "heatBlend", "width"];
+  const CHECK_KEYS = ["compare", "branches", "labels", "edge", "spin", "borderline"];
+  const SEG_KEYS = ["mark", "slice", "others", "lscale", "bg"];
+  const BUILT_IN = currentSettings();
+  let DEFAULTS = BUILT_IN;
+  function currentSettings() {
+    const o = {};
+    SETTING_KEYS.forEach(k => { o[k] = k === "tones" ? [...S.tones] : S[k]; });
+    return o;
+  }
+  function applySettings(o) {
+    SETTING_KEYS.forEach(k => {
+      if (!(k in o)) return;
+      if (k === "tones") S.tones = new Set(o.tones);
+      else S[k] = o[k];
+    });
+    RANGE_KEYS.forEach(k => { $(k).value = S[k]; });
+    CHECK_KEYS.forEach(k => { $(k).checked = !!S[k]; });
+    SEG_KEYS.forEach(k => setSeg(k, S[k]));
+    selected = null; modelVersion++;
+    syncSliceSlider(); syncOutputs(); showSelected(); rebuild();
+  }
+  fetch("settings.json").then(r => r.ok ? r.json() : null).then(o => {
+    if (!o) return;
+    DEFAULTS = Object.assign({}, BUILT_IN, o);
+    applySettings(DEFAULTS);
+  }).catch(() => {});
+  $("copySettings").addEventListener("click", () => {
+    const text = JSON.stringify(currentSettings(), null, 2);
+    const ta = $("settingsText"), note = $("settingsNote");
+    ta.value = text; ta.hidden = false; note.hidden = false;
+    const fallback = () => { ta.focus(); ta.select(); note.textContent = "Couldn't reach the clipboard. The settings are selected below: copy them with Ctrl/Cmd+C."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => { note.textContent = "Copied. These are your current settings:"; }, fallback);
+    } else fallback();
+  });
+  $("resetSettings").addEventListener("click", () => {
+    $("settingsText").hidden = true; $("settingsNote").hidden = true;
+    applySettings(DEFAULTS);
   });
 
   window.addEventListener("resize", resize);

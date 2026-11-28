@@ -202,7 +202,7 @@ I'd propose (a) in v1 and (b) soon after, since it's cheap once the space exists
 | Q9 | Deploy target, and desktop vs mobile? | Open | Private Artifact for now; desktop-first, phone layout exists but is lightly tested |
 | Q10 | Munsell renotation dataset in the repo for a comparison overlay? | Open | Not yet; `colour-science` already used it for the name audit |
 | Q11 | Reference palette set to fit the season regions against? | Open | Hand-tuned from the tone profiles. Candidates: Lisa K. Ford's screen palettes (Invent Your Image), NDU Colors swatchbooks, 12 Blueprints e-books |
-| Q12 | Your preferred default settings? | Open, **new** | Tell me the values and I'll make them the defaults (backlog B2) |
+| Q12 | Your preferred default settings? | 🟡 Partly | Defaults now come from `prototypes/settings.json`. Use "Copy settings" in the prototype and paste the result to fill it in (backlog B2) |
 | Q13 | Source for the full ISCC–NBS *Dictionary of Color Names* (~7,500 synonyms)? | Open, **new** | Only 11 alternates in our current data |
 
 ---
