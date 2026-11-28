@@ -81,6 +81,21 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
 .swatch { width: 44px; height: 44px; border-radius: 6px; border: 1px solid var(--line); background: transparent; }
 .readout code { font: 12px/1.5 var(--font-mono); color: var(--ink); display: block; word-break: break-all; }
 .readout .k { font: 500 10.5px/1.3 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.tones { display: grid; grid-template-columns: 54px repeat(3, minmax(0, 1fr)); gap: 6px; align-items: center; }
+.tones .parent { font: 500 10.5px/1.2 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.tone {
+  display: flex; flex-direction: column; gap: 4px; padding: 5px 5px 5px; min-width: 0;
+  font: 500 12px var(--font-ui); color: var(--ink); background: transparent; text-align: left;
+  border: 1px solid var(--line); border-radius: 6px; cursor: pointer;
+}
+.tone[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.tone:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.strip { display: flex; height: 8px; border-radius: 2px; overflow: hidden; background: var(--line); }
+.strip span { flex: 1; }
+details.adv { font-size: 12.5px; }
+details.adv summary { cursor: pointer; color: var(--muted); padding: 2px 0; }
+details.adv[open] summary { margin-bottom: 8px; }
+details.adv .row { margin-bottom: 8px; }
 .names { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 12.5px; margin: 0; }
 .names dt { font: 500 10.5px/1.6 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .names dd { margin: 0; min-width: 0; }
@@ -102,7 +117,7 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
     <div class="eyebrow">Color</div>
     <div class="readout">
       <div class="swatch" id="hoverSw"></div>
-      <div><span class="k">Pointer</span><span class="nick" id="hoverName"></span><code id="hoverHex">—</code><code id="hoverLch">Hover a color</code></div>
+      <div><span class="k">Pointer</span><span class="nick" id="hoverName"></span><span class="nick" id="hoverSeason"></span><code id="hoverHex">—</code><code id="hoverLch">Hover a color</code></div>
     </div>
     <div class="readout">
       <div class="swatch" id="selSw"></div>
@@ -113,6 +128,20 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
       <button class="btn" id="selHue" disabled>Slice its hue page</button>
       <button class="btn" id="selLight" disabled>Slice its lightness</button>
     </div>
+  </div>
+
+  <div class="group">
+    <div class="eyebrow">Seasons</div>
+    <div class="tones" id="tones" role="group" aria-label="Seasonal tones"></div>
+    <label class="check"><input id="borderline" type="checkbox" checked> Include borderline colors</label>
+    <div class="btns"><button class="btn" id="tonesClear" disabled>Clear seasons</button><button class="btn" id="tonesAll">Show every tone</button></div>
+    <p class="sub">Pick one or more of the 12 Sci\ART tones to highlight its region. Rows read around the season ring. Each color belongs to the tone it fits best; "borderline" adds colors whose runner-up is close. This is a first-cut model built from the published tone profiles, not fitted to real palettes yet.</p>
+    <details class="adv">
+      <summary>Season model (advanced)</summary>
+      <div class="row"><label for="warmPole">Warm pole</label><output id="warmPoleOut"></output><input id="warmPole" type="range" min="20" max="100" step="1" value="56"></div>
+      <div class="row"><label for="heatBlend">Temperature: global ↔ within family</label><output id="heatBlendOut"></output><input id="heatBlend" type="range" min="0" max="1" step="0.05" value="0.35"></div>
+      <div class="row"><label for="width">Region width</label><output id="widthOut"></output><input id="width" type="range" min="0.6" max="1.6" step="0.05" value="1"></div>
+    </details>
   </div>
 
   <div class="group">
@@ -220,7 +249,9 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
     nL: 20, dC: 0.03, nH: 24, lscale: "Lr",
     size: 0.4, gamma: 0.7, core: 0.35, stretch: 1,
     branches: true, labels: true, edge: true, bg: "studio", spin: false,
+    tones: new Set(), borderline: true, warmPole: 56, heatBlend: 0.35, width: 1,
   };
+  let modelVersion = 0;
   const KINDS = ["spheres", "cubes", "chips"];
   const BGCOL = { gray: 0x808080, flat: 0x808080, black: 0x0f0f0f, white: 0xf5f5f5 };
   const HAS_SHADOW = { studio: true, gray: true, white: true };
@@ -327,6 +358,72 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
   }
   const markSize = () => S.size * GAP;
 
+  // ---------- Seasons: Sci\ART 12-tone model (first cut; see PLAN.md §5 and docs/research/sciart.md) ----------
+  // Value is judged on the toe-corrected lightness Lr (≈ Munsell value / 10), chroma on absolute OKLCH C.
+  const toe = x => 0.5 * (K3 * x - K1 + Math.sqrt((K3 * x - K1) ** 2 + 4 * K2 * K3 * x));
+  const FAMILY_CENTERS = [23, 56, 94, 122, 163, 188, 217, 257, 312, 356]; // Munsell 5R … 5RP in OKLCH
+  const VALUE = { light: [0.80, 0.10], medium: [0.60, 0.13], dark: [0.38, 0.11] };
+  const CHROMA = { low: [0.035, 0.03], medium: [0.075, 0.035], mhigh: [0.11, 0.04], high: [0.17, 0.05] };
+  const HEAT = { warm: [0.6, 0.3], mwarm: [0.25, 0.25], mcool: [-0.25, 0.25], cool: [-0.6, 0.3] };
+  // dom = the one axis each tone is extreme on, and which way. Beyond its target in that direction still fits.
+  const TONES = [
+    { id: "BS", name: "Bright Spring", parent: "Spring", short: "Bright", heat: "mwarm", value: "medium", chroma: "high", dom: ["chroma", 1] },
+    { id: "TS", name: "True Spring", parent: "Spring", short: "True", heat: "warm", value: "medium", chroma: "mhigh", dom: ["heat", 1] },
+    { id: "LS", name: "Light Spring", parent: "Spring", short: "Light", heat: "mwarm", value: "light", chroma: "medium", dom: ["value", 1] },
+    { id: "LSu", name: "Light Summer", parent: "Summer", short: "Light", heat: "mcool", value: "light", chroma: "medium", dom: ["value", 1] },
+    { id: "TSu", name: "True Summer", parent: "Summer", short: "True", heat: "cool", value: "medium", chroma: "medium", dom: ["heat", -1] },
+    { id: "SSu", name: "Soft Summer", parent: "Summer", short: "Soft", heat: "mcool", value: "medium", chroma: "low", dom: ["chroma", -1] },
+    { id: "SA", name: "Soft Autumn", parent: "Autumn", short: "Soft", heat: "mwarm", value: "medium", chroma: "low", dom: ["chroma", -1] },
+    { id: "TA", name: "True Autumn", parent: "Autumn", short: "True", heat: "warm", value: "medium", chroma: "medium", dom: ["heat", 1] },
+    { id: "DA", name: "Dark Autumn", parent: "Autumn", short: "Dark", heat: "mwarm", value: "dark", chroma: "mhigh", dom: ["value", -1] },
+    { id: "DW", name: "Dark Winter", parent: "Winter", short: "Dark", heat: "mcool", value: "dark", chroma: "mhigh", dom: ["value", -1], icies: true },
+    { id: "TW", name: "True Winter", parent: "Winter", short: "True", heat: "cool", value: "medium", chroma: "mhigh", dom: ["heat", -1], icies: true },
+    { id: "BW", name: "Bright Winter", parent: "Winter", short: "Bright", heat: "mcool", value: "medium", chroma: "high", dom: ["chroma", 1], icies: true },
+  ];
+  const MIN_FIT = 0.2;        // below this a color has no clear tone
+  const BORDERLINE = 0.8;     // runner-up within 80% of the best fit counts as borderline
+  function heatOf(d) {
+    if (d.C === 0) return 0;
+    const g = h => Math.cos((h - S.warmPole) * Math.PI / 180);
+    let fam = FAMILY_CENTERS[0];
+    FAMILY_CENTERS.forEach(c => { if (angDist(c, d.h) < angDist(fam, d.h)) fam = c; });
+    // Warmer or cooler than a typical member of its own hue family (every season has every hue family).
+    const local = Math.max(-1, Math.min(1, (g(d.h) - g(fam)) / 0.25));
+    const t = S.heatBlend * g(d.h) + (1 - S.heatBlend) * local;
+    return t * Math.min(1, d.C / 0.02); // near-grays carry only a little temperature
+  }
+  function fit(x, [mu, sigma], dir) {
+    if ((dir > 0 && x >= mu) || (dir < 0 && x <= mu)) return 1;
+    const z = (x - mu) / (sigma * S.width);
+    return Math.exp(-0.5 * z * z);
+  }
+  function toneScore(t, v, c, k) {
+    const dir = axis => (t.dom[0] === axis ? t.dom[1] : 0);
+    let score = fit(v, VALUE[t.value], dir("value")) * fit(c, CHROMA[t.chroma], dir("chroma")) * fit(k, HEAT[t.heat], dir("heat"));
+    // Winter-influenced palettes carry "icies": very light, low-chroma, cool tints.
+    if (t.icies) score = Math.max(score, 0.85 * fit(v, [0.9, 0.07], 1) * fit(c, [0.04, 0.03], 0) * fit(k, [-0.3, 0.35], -1));
+    return score;
+  }
+  function seasonOf(d) {
+    if (d._sv === modelVersion) return d._season;
+    const v = toe(d.L), k = heatOf(d);
+    let b = -1, bs = 0, r = -1, rs = 0;
+    TONES.forEach((t, i) => {
+      const sc = toneScore(t, v, d.C, k);
+      if (sc > bs) { r = b; rs = bs; b = i; bs = sc; } else if (sc > rs) { r = i; rs = sc; }
+    });
+    const out = bs < MIN_FIT ? { best: -1, score: bs, second: -1, secondScore: 0 } : { best: b, score: bs, second: r, secondScore: rs };
+    out.borderline = out.best >= 0 && out.second >= 0 && rs >= BORDERLINE * bs;
+    d._sv = modelVersion; d._season = out;
+    return out;
+  }
+  function inRegion(d) {
+    const s = seasonOf(d);
+    if (s.best < 0) return false;
+    if (S.tones.has(TONES[s.best].id)) return true;
+    return S.borderline && s.borderline && S.tones.has(TONES[s.second].id);
+  }
+
   // ---------- Data ----------
   function branch(i, L, h, out) {
     let last = 0;
@@ -363,8 +460,12 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
       main = grid.filter(d => d.i === S.sliceLevel);
       ghosts = grid.filter(d => d.i !== S.sliceLevel);
     }
+    if (S.tones.size) {
+      ghosts = ghosts.concat(main.filter(d => !inRegion(d)));
+      main = main.filter(inRegion);
+    }
     if (S.others === "hide") ghosts = [];
-    return { main, ghosts };
+    return { main, ghosts, grid };
   }
 
   // ---------- Scene building ----------
@@ -498,7 +599,8 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
     ghostMeshes = [];
     KINDS.forEach(k => { const sc = scenes[k]; while (sc.children.length) sc.remove(sc.children[0]); });
 
-    const { main, ghosts } = generate();
+    const { main, ghosts, grid } = generate();
+    updateToneStrips(grid);
     shown = main;
     shownPos = new Float32Array(main.length * 3);
     main.forEach((d, i) => shownPos.set(pos(d), i * 3));
@@ -527,7 +629,8 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
     });
 
     const ghostNote = ghosts.length ? ` · ${ghosts.length.toLocaleString()} ghosted` : "";
-    document.getElementById("count").textContent = `${main.length.toLocaleString()} colors shown${ghostNote}`;
+    const toneNote = S.tones.size ? ` in ${TONES.filter(t => S.tones.has(t.id)).map(t => t.name).join(", ")}` : "";
+    document.getElementById("count").textContent = `${main.length.toLocaleString()} colors shown${toneNote}${ghostNote}`;
   }
 
   // ---------- Layout & render ----------
@@ -702,6 +805,12 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
     $("hoverLch").textContent = d ? describe(d) : "Hover a color";
     const iscc = d && nearestName("iscc", d), fun = d && nearestName("fun", d);
     $("hoverName").textContent = iscc ? `${iscc.name}${fun ? " · " + fun.name : ""}` : "";
+    $("hoverSeason").textContent = d ? seasonText(d) : "";
+  }
+  function seasonText(d) {
+    const s = seasonOf(d);
+    if (s.best < 0) return "No clear season";
+    return TONES[s.best].name + (s.borderline ? ` · borderline ${TONES[s.second].name}` : "");
   }
   function showSelected() {
     const d = selected;
@@ -711,8 +820,13 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
     $("selHue").disabled = !d || d.C === 0;
     const dl = $("selNames");
     dl.innerHTML = "";
-    dl.hidden = !d || !NAMES;
-    if (!d || !NAMES) return;
+    $("selLight").disabled = !d;
+    dl.hidden = !d;
+    if (!d) return;
+    const sdt = document.createElement("dt"), sdd = document.createElement("dd");
+    sdt.textContent = "Season"; sdd.textContent = seasonText(d);
+    dl.append(sdt, sdd);
+    if (!NAMES) return;
     NAME_LISTS.forEach(([label, key, close, hideFar]) => {
       const m = nearestName(key, d);
       if (!m || (hideFar && m.dE > close)) return;
@@ -722,7 +836,6 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
       if (m.dE > close) { dd.className = "far"; dd.title = "No name in this list is very close to this color"; }
       dl.append(dt, dd);
     });
-    $("selLight").disabled = !d;
   }
   let hoverQueued = null;
   renderer.domElement.addEventListener("pointermove", ev => {
@@ -762,12 +875,16 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
     nL: v => v, dC: v => v.toFixed(3), nH: v => `${v} (${(360 / v).toFixed(1)}° apart)`,
     size: v => `${v.toFixed(2)}×`, gamma: v => v >= 0.999 ? "linear" : `power ${v.toFixed(2)}`,
     core: v => v.toFixed(2), stretch: v => `${v.toFixed(1)}×`,
+    warmPole: v => `${v}°`, heatBlend: v => `${Math.round(v * 100)}% global`, width: v => `${v.toFixed(2)}×`,
   };
+  const modelKeys = new Set(["warmPole", "heatBlend", "width"]);
   function syncOutputs() {
     Object.keys(fmt).forEach(k => { $(k + "Out").textContent = fmt[k](S[k]); });
     const sliced = S.slice !== "none";
     $("sliceRow").hidden = !sliced;
-    $("othersSeg").hidden = !sliced;
+    $("othersSeg").hidden = !sliced && !S.tones.size;
+    $("tonesClear").disabled = !S.tones.size;
+    document.querySelectorAll(".tone").forEach(b => b.setAttribute("aria-pressed", String(S.tones.has(b.dataset.tone))));
     $("face").disabled = !sliced;
     $("sliceLabel").textContent = S.slice === "hue" ? "Hue page (and its opposite)" : "Lightness level";
     $("sliceValOut").textContent = S.slice === "hue"
@@ -779,6 +896,7 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
     $(k).addEventListener("input", e => {
       S[k] = parseFloat(e.target.value);
       if (gridKeys.has(k)) { selected = null; showSelected(); }
+      if (modelKeys.has(k)) { modelVersion++; showSelected(); }
       syncSliceSlider(); syncOutputs(); rebuild();
     });
   });
@@ -805,6 +923,49 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
   segment("others", rebuild);
   segment("lscale", () => { selected = null; showSelected(); rebuild(); });
   segment("bg", rebuild);
+
+  // Tone picker: one row per parent season, in ring order (Bright Spring → … → Bright Winter).
+  (function buildTonePicker() {
+    const wrap = $("tones");
+    ["Spring", "Summer", "Autumn", "Winter"].forEach(parent => {
+      const lab = document.createElement("div");
+      lab.className = "parent"; lab.textContent = parent;
+      wrap.appendChild(lab);
+      TONES.filter(t => t.parent === parent).forEach(t => {
+        const b = document.createElement("button");
+        b.className = "tone"; b.dataset.tone = t.id; b.setAttribute("aria-pressed", "false"); b.title = t.name;
+        b.innerHTML = `<span>${t.short}</span><span class="strip" aria-hidden="true"></span>`;
+        b.addEventListener("click", () => {
+          if (S.tones.has(t.id)) S.tones.delete(t.id); else S.tones.add(t.id);
+          syncOutputs(); rebuild();
+        });
+        wrap.appendChild(b);
+      });
+    });
+  })();
+  // Each tone button shows a strip of its best-fitting colors, one per hue family, in hue order.
+  function updateToneStrips(grid) {
+    const best = TONES.map(() => new Map());
+    grid.forEach(d => {
+      if (d.C === 0) return;
+      const s = seasonOf(d);
+      if (s.best < 0) return;
+      let fam = 0;
+      FAMILY_CENTERS.forEach((c, i) => { if (angDist(c, d.h) < angDist(FAMILY_CENTERS[fam], d.h)) fam = i; });
+      const m = best[s.best], cur = m.get(fam);
+      if (!cur || s.score > cur._season.score) m.set(fam, d);
+    });
+    document.querySelectorAll(".tone").forEach(b => {
+      const i = TONES.findIndex(t => t.id === b.dataset.tone);
+      const picks = [...best[i].entries()].sort((a, z) => a[0] - z[0]).map(([, d]) => d);
+      const step = Math.max(1, Math.floor(picks.length / 6));
+      b.querySelector(".strip").innerHTML = picks.filter((_, j) => j % step === 0).slice(0, 6)
+        .map(d => `<span style="background:${toHex(d.rgb)}"></span>`).join("");
+    });
+  }
+  $("borderline").addEventListener("change", e => { S.borderline = e.target.checked; rebuild(); });
+  $("tonesClear").addEventListener("click", () => { S.tones.clear(); syncOutputs(); rebuild(); });
+  $("tonesAll").addEventListener("click", () => { TONES.forEach(t => S.tones.add(t.id)); syncOutputs(); rebuild(); });
   $("face").addEventListener("click", faceSlice);
   $("resetView").addEventListener("click", () => flyTo(HOME.pos, HOME.target));
   $("selHue").addEventListener("click", () => {

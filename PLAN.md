@@ -1,6 +1,6 @@
 # Chromama: 3D perceptual color solid with seasonal regions (plan)
 
-Status: **draft for discussion.** No code yet. Open questions are marked **❓Q#**. Answer them inline or in chat and I'll fold the answers back in.
+Status: **prototyping.** A working single-file prototype lives in `prototypes/chips-vs-dots.html` (published as a private Artifact). Decisions made so far are in the **[decision log](#8-decision-log)**; open questions are in **[§7](#7-open-questions-summary)**; ideas and fixes are in [`docs/BACKLOG.md`](docs/BACKLOG.md). Sections 2–6 are the original plan, kept for context; where the log disagrees with them, the log wins.
 
 ---
 
@@ -83,7 +83,7 @@ All three are easy to render with one instanced mesh, so performance isn't a con
 ### 3.2 Layout choices
 - **Hue orientation.** Should hue page 0 start at red (as on a color wheel) or at Munsell's 5R? Cosmetic, but it affects labels.
 - **Polar grid side effect.** At high chroma, chips on neighboring hue pages are physically farther apart than at low chroma, just like in a physical Munsell tree. That's faithful, but it looks sparse at the rim. One option is **"equal arc" mode**, which adds more hue samples at higher chroma so spacing stays even. **❓Q3:** strict Munsell-style pages (clean radial "leaves"), or even-density sampling (looks more like a solid)? Pages are easier to read; I'd default to pages.
-- **Mark shape.** "Chip" is Munsell's term: each sample in the Book of Color is a small painted rectangle. Here a chip is one sampled color, whatever shape it's drawn as. Two candidates, compared side by side in `prototypes/chips-vs-dots.html`:
+- **Mark shape.** *(Decided: D5.)* "Chip" is Munsell's term: each sample in the Book of Color is a small painted rectangle. Here a chip is one sampled color, whatever shape it's drawn as. Two candidates, compared side by side in `prototypes/chips-vs-dots.html`:
   - **Chips:** flat squares lying in their hue page, so the solid reads as radial "leaves", like Munsell's tree. Edge-on leaves get thin when you orbit.
   - **Dots:** round points that always face the camera. More compact, and they read the same from every angle, but you lose the page structure.
   Decide after trying the prototype.
@@ -189,16 +189,42 @@ I'd propose (a) in v1 and (b) soon after, since it's cheap once the space exists
 
 ## 7. Open questions (summary)
 
-| # | Question | My default if you don't care |
-|---|---|---|
-| Q1 | Step lightness in OKLCH **L** or toe-corrected **Lr** (closer to Munsell Value)? | Lr, with a toggle |
-| Q2 | Gamut: sRGB only, or sRGB + P3 toggle? | sRGB default, P3 toggle in phase 4 |
-| Q3 | Strict hue pages (Munsell "leaves") or even-density sampling? | Pages |
-| Q4 | Plain Three.js + lil-gui, or React + React Three Fiber? | Plain Three.js + Tweakpane (lighter); switch to R3F if the UI grows |
-| Q5 | Parametric warm/cool model, or match a specific seasonal system's swatches? | Blended global + within-family model, tunable |
-| Q6 | Season chroma: absolute C or relative C/Cmax? | Absolute (Munsell-faithful), with a relative blend slider |
-| Q7 | v1 scope: regions only / plus palette import / plus photo analysis? | Regions only, palette import next |
-| Q8 | 4 seasons, 12, or 16? | 12 Sci\ART tones, shown as a ring (4 parents as groupings) |
-| Q9 | Deploy target: static site (GitHub Pages)? Desktop only, or mobile/touch too? | Static site, desktop-first, touch works |
-| Q10 | Do you want the Munsell renotation dataset in the repo (public domain, ~2,700 rows) for a comparison overlay? | Yes, in phase 4 |
-| Q11 | Is there a reference palette set (a swatch card, book, or app hex list) we can fit the season boxes against? Published numeric definitions don't exist. | Hand-tuned from the research table for now. Candidates: Lisa K. Ford's screen-rendered Sci\ART palettes (Invent Your Image), NDU Colors swatchbooks (78 colors per tone, physical), 12 Blueprints e-books (paid) |
+| # | Question | Status | Answer or current default |
+|---|---|---|---|
+| Q1 | Step lightness in OKLCH **L** or toe-corrected **Lr**? | ✅ Decided (D2) | **Lr** by default, L available as a toggle |
+| Q2 | Gamut: sRGB only, or sRGB + P3 toggle? | Open | sRGB only so far; P3 is in the backlog |
+| Q3 | Strict hue pages or even-density sampling? | ✅ Decided (D4) | **Strict pages**; hue-page slices sample the exact hue |
+| Q4 | Production stack: plain Three.js, or React + React Three Fiber? | Open | Prototype is one HTML file on Three.js r128; production stack undecided |
+| Q5 | Parametric warm/cool model, or match a specific system's swatches? | 🟡 Partly (D13, D14) | Parametric model built and tunable; fitting waits on Q11 |
+| Q6 | Season chroma: absolute C or relative C/Cmax? | ✅ Decided (D13) | **Absolute** (Munsell chroma is absolute). A relative blend is in the backlog |
+| Q7 | v1 scope: regions only / palette import / photo analysis? | 🟡 Partly | (a) **Regions** are built in the prototype; (b) palette import is next in the backlog; (c) photo analysis deferred |
+| Q8 | 4 seasons, 12, or 16? | ✅ Decided (D13) | **12 Sci\ART tones**, picked by parent-season rows in ring order |
+| Q9 | Deploy target, and desktop vs mobile? | Open | Private Artifact for now; desktop-first, phone layout exists but is lightly tested |
+| Q10 | Munsell renotation dataset in the repo for a comparison overlay? | Open | Not yet; `colour-science` already used it for the name audit |
+| Q11 | Reference palette set to fit the season regions against? | Open | Hand-tuned from the tone profiles. Candidates: Lisa K. Ford's screen palettes (Invent Your Image), NDU Colors swatchbooks, 12 Blueprints e-books |
+| Q12 | Your preferred default settings? | Open, **new** | Tell me the values and I'll make them the defaults (backlog B2) |
+| Q13 | Source for the full ISCC–NBS *Dictionary of Color Names* (~7,500 synonyms)? | Open, **new** | Only 11 alternates in our current data |
+
+---
+
+## 8. Decision log
+
+Most recent last. "Refs" point to evidence in this repo or the sources behind it.
+
+| # | Date | Decision | Why | Refs |
+|---|---|---|---|---|
+| D1 | 2026-11-21 | Build the solid in **OKLCH**, sRGB gamut, with colors on a regular L × C × h grid | Closest formula-based space to Munsell; widely supported; gives the lumpy Munsell-like tree for free | §2; Ottosson, *A perceptual color space for image processing* (2020) |
+| D2 | 2026-11-28 | Step lightness in **toe-corrected Lr** by default | OKLab L spends too many levels on near-black; Lr tracks Munsell value / CIELAB L*, the scale Sci\ART is built on | §2.2; Ottosson's OkHSL/OkHSV toe; `docs/research/sciart.md` §1 |
+| D3 | 2026-11-28 | **Prototype first** as one self-contained HTML page (Three.js r128 from a CDN), published as a private Artifact | Fastest way to try visual ideas; the production stack (Q4) can wait | `prototypes/chips-vs-dots.html` |
+| D4 | 2026-11-28 | **Strict hue pages**; a hue-page slice samples exactly the chosen hue and its opposite | Reads like Munsell leaves; fixed the "fork" bug with odd hue counts; allows any hue 0–359° | Q3 |
+| D5 | 2026-11-28 | **Cubes** are the default mark; lit spheres and thick chips stay as alternatives. Shading only multiplies by factors ≤ 1, so each mark's brightest face is the exact color | Cubes were the most legible side by side; shading adds depth without falsifying the color (refines §4's "unlit" rule) | Prototype "Compare all three" |
+| D6 | 2026-11-28 | **20 lightness levels** with a fixed level gap; radial **power 0.7** plus a **core gap**; geometry no longer strictly to scale | Legibility: inner rings stopped merging and outer rings came closer. The colors themselves are unchanged | Prototype "Spacing" panel |
+| D7 | 2026-11-28 | Add **black and white poles** to the neutral axis | Completes the value scale, like a Munsell tree | — |
+| D8 | 2026-11-28 | Backgrounds are strictly **neutral**: Studio (radial gradient + shadow, default), Gray (+ shadow), Flat, Black, White | Seasonal analysis is done against neutral gray; gradient and shadow add polish without adding hue | Cate Linden, [*Color Analysis*](https://www.catelinden.com/color-analysis) |
+| D9 | 2026-11-28 | Slice by **hue page or lightness level**; the rest is ghosted (same mark shape) or hidden. On a lightness slice, ghosts fade out overhead and back in as you tilt. Camera moves follow an arc and keep orientation | Slices are the clearest views; fixes occlusion and the jump between views | Prototype |
+| D10 | 2026-11-28 | **Click to select** a color, then slice its hue page or lightness from it | Direct way to explore around a color of interest | Prototype; follow-up in backlog B1 |
+| D11 | 2026-11-28 | Hue ring labels sit at **Munsell's 10 principal hues** as measured in OKLCH, not at the sRGB primaries | Screen yellow, green and blue are off-center (greenish yellow, yellowish green, purple-blue) | `docs/research/color-name-audit.md` §2 |
+| D12 | 2026-11-28 | Show **four names**: ISCC–NBS (with alternates), color-name-list "best of", xkcd and Name That Color, matched by nearest OKLab color with **4× hue weight** | ISCC–NBS teaches the axes; the others are fun. Hue weighting stopped names coming from a neighboring hue (4.3% → 0%) | `docs/research/color-names.md`; `docs/research/color-name-audit.md` §3; `prototypes/NAMES-CREDITS.md` |
+| D13 | 2026-11-28 | Seasons use **Sci\ART's 12 tones**. Each is a target on value (Lr), absolute chroma and temperature, one-sided on its dominant trait, with an icy lobe for the Winter tones. Each color gets a **best-fit tone**; "borderline" adds colors whose runner-up scores within 80% | Follows the sourced tone table and the "one extreme axis" rule; practitioners treat palettes as exclusive but argue at the edges | `docs/research/sciart.md` §3–6; StylesYntax, [*Sci\ART: A Brief Introduction*](https://stylesyntax.com/blog/color-diy/why-sciartintroduction/); Cate Linden, [*Understanding Hue, Value, and Chroma*](https://catelinden.squarespace.com/blog/2014/6/22/understanding-hue-value-and-chroma) |
+| D14 | 2026-11-28 | Temperature = blend of a global warm↔cool gradient (warm pole ≈ 56°, Munsell 5YR) and the color's position **within its hue family** (35% / 65% to start); both tunable under "Season model (advanced)" | "Red or yellow content is warm, blue content is cool", and every season contains every hue family | `docs/research/sciart.md` §4; Cate Linden |
+| D15 | 2026-11-28 | A personal cloud environment, **chromama**, allows the practitioner sites for primary reading | Search excerpts weren't enough to verify the tone table | Cloud environment settings |
