@@ -114,7 +114,9 @@ All three are easy to render with one instanced mesh, so performance isn't a con
 ## 5. Seasonal color analysis overlay
 
 ### 5.1 How seasons map onto the three axes
-Seasonal analysis (the 4-season system, extended to 12 seasons in Sci\ART / Kathryn Kalisz-style systems) describes palettes along three dimensions. Conveniently, they line up with our three axes:
+> Revised after researching Sci\ART. Details and sources are in [`docs/research/sciart.md`](docs/research/sciart.md).
+
+Sci\ART, Kathryn Kalisz's 12-tone system, is explicitly built on Munsell hue/value/chroma. Its three dimensions line up with our three axes:
 
 | Season concept | Color-space axis |
 |---|---|
@@ -122,30 +124,28 @@ Seasonal analysis (the 4-season system, extended to 12 seasons in Sci\ART / Kath
 | **Chroma** (bright/clear ↔ soft/muted) | OKLCH **C** (or C relative to max C at that L and h; see Q6) |
 | **Temperature** (warm ↔ cool) | Derived from **hue** (the tricky one; see 5.2) |
 
-The 4 seasons:
-- **Spring**: warm, light, bright
-- **Summer**: cool, light, soft
-- **Autumn**: warm, deep, soft
-- **Winter**: cool, deep, bright
+Each of the 12 tones has **one dominant trait** at an extreme; the other two stay moderate.
+- **True** seasons are dominant in temperature, and all are medium value.
+- **Light/Dark** seasons are dominant in value. **Bright/Soft** seasons are dominant in chroma. These neutral seasons are only medium-warm or medium-cool.
 
-The 12 seasons split each one by its dominant trait:
-- Spring: Light / True (Warm) / Bright
-- Summer: Light / True (Cool) / Soft
-- Autumn: Soft / True (Warm) / Deep
-- Winter: Deep / True (Cool) / Bright
+Each tone gets its own box in the solid. The old 4-season shorthand ("Autumn = deep and soft") is wrong at this level: for example, Dark Autumn is medium-high chroma. The tones form a ring, and across each seam (Light, Bright, Dark, Soft) temperature flips while the dominant trait is shared:
 
-Neighbors on the wheel share a trait (e.g. Light Spring ↔ Light Summer).
+```
+Light Spring ─ True Spring ─ Bright Spring ║ Bright Winter ─ True Winter ─ Dark Winter ║
+Dark Autumn ─ True Autumn ─ Soft Autumn ║ Soft Summer ─ True Summer ─ Light Summer ║ ↺
+```
+
+The per-tone hue/value/chroma table is in the research doc. Five rows are sourced; the others are inferred by symmetry.
 
 ### 5.2 Temperature is the hard part
 In seasonal analysis, "warm vs cool" is **not a hue range**. It's about **undertone**, meaning a lean toward yellow versus toward blue. Every hue has a warm and a cool version: a warm (orange-leaning) red versus a cool (blue-leaning) red, or a warm yellow-green versus a cool blue-green. Only a few hues are clearly one or the other.
 
-Proposed model: temperature is a smooth function of hue with a **warm pole** and a **cool pole**:
+Sci\ART practitioners confirm that **every season contains every hue family**: warm seasons have yellow-warmed blues, and cool seasons have blue-cooled reds. A pure global warm/cool pole would wrongly give warm seasons no blues. Revised model, blending a global pole with the color's position inside its hue family:
 ```
-temp(h) = cos(h − h_warm)      // +1 = warmest, −1 = coolest
+temp(h) = a·cos(h − h_warm) + (1 − a)·local(h)   // local: + if rotated toward yellow within its family, − toward blue
 ```
-- The warm pole is somewhere in orange to yellow-orange (h ≈ 60–80° in OKLCH). The cool pole is opposite, in cyan-blue (≈ 240–260°).
-- Green and magenta come out near neutral, which roughly matches how stylists talk about "neutral" or "true" greens and berry tones.
-- A variant: use the OKLab **b axis** (yellow ↔ blue) directly, `temp ≈ b / C`. That's almost the same as a cosine with a pole at around 90°.
+- The warm pole is around h ≈ 60–80° in OKLCH. `a` is tunable, starting around 0.3.
+- Hue families come from Munsell's 10 principal hues mapped into OKLCH.
 
 **❓Q5:** Are you OK with a parametric temperature model with a tunable warm-pole angle? Or do you have a specific reference system or book whose palettes you want to match? If you have one, we could fit the model to their published swatches instead of guessing.
 
@@ -162,7 +162,7 @@ Visualization options (can coexist):
 3. **Envelope.** A translucent hull or isosurface around each season's region (`score > threshold`). Pretty, but it can clutter.
 4. **"Nearest season" readout** on hover.
 
-**❓Q6:** For chroma, should "bright vs soft" be **absolute** C, or **relative** to the max achievable chroma at that L and h? This matters because the gamut is lumpy: a cyan at C = 0.14 is maxed out (bright), while a blue at C = 0.14 is half-muted. I lean toward **relative** (`C / Cmax(L, h)`) for season logic, while the geometry stays absolute.
+**❓Q6:** For chroma, should "bright vs soft" be **absolute** C, or **relative** to the max achievable chroma at that L and h? This matters because the gamut is lumpy: a cyan at C = 0.14 is maxed out (bright), while a blue at C = 0.14 is half-muted. ~~I lean toward relative~~ **Revised:** Sci\ART is Munsell-based, and Munsell chroma is absolute, so default to **absolute C**, with a slider that blends toward relative.
 
 ### 5.4 Future: personal analysis
 **❓Q7:** What does "tie in with color season analysis" mean for v1?
@@ -191,9 +191,10 @@ I'd propose (a) in v1 and (b) soon after, since it's cheap once the space exists
 | Q2 | Gamut: sRGB only, or sRGB + P3 toggle? | sRGB default, P3 toggle in phase 4 |
 | Q3 | Strict hue pages (Munsell "leaves") or even-density sampling? | Pages |
 | Q4 | Plain Three.js + lil-gui, or React + React Three Fiber? | Plain Three.js + Tweakpane (lighter); switch to R3F if the UI grows |
-| Q5 | Parametric warm/cool model, or match a specific seasonal system's swatches? | Parametric, warm pole ≈ 70°, tunable |
-| Q6 | Season chroma: absolute C or relative C/Cmax? | Relative |
+| Q5 | Parametric warm/cool model, or match a specific seasonal system's swatches? | Blended global + within-family model, tunable |
+| Q6 | Season chroma: absolute C or relative C/Cmax? | Absolute (Munsell-faithful), with a relative blend slider |
 | Q7 | v1 scope: regions only / plus palette import / plus photo analysis? | Regions only, palette import next |
-| Q8 | 4 seasons, 12, or 16? | 12 (4 shown as groupings) |
+| Q8 | 4 seasons, 12, or 16? | 12 Sci\ART tones, shown as a ring (4 parents as groupings) |
 | Q9 | Deploy target: static site (GitHub Pages)? Desktop only, or mobile/touch too? | Static site, desktop-first, touch works |
+| Q11 | Is there a reference palette set (a swatch card, book, or app hex list) we can fit the season boxes against? Published numeric definitions don't exist. | Hand-tuned from the research table until we have one |
 | Q10 | Do you want the Munsell renotation dataset in the repo (public domain, ~2,700 rows) for a comparison overlay? | Yes, in phase 4 |
