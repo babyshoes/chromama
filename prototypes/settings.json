@@ -22,5 +22,6 @@
   "borderline": true,
   "warmPole": 56,
   "heatBlend": 0.35,
-  "width": 1
+  "width": 1,
+  "pmode": "gray"
 }
