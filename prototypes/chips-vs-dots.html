@@ -308,6 +308,8 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
   const track = o => { disposables.push(o); return o; };
   let shown = [], shownPos = new Float32Array(0);
   let lightSprites = [];
+  let ghostMeshes = [];
+  const GHOST_ALPHA = 0.13;
   let selected = null, hovered = null;
 
   // ---------- Geometry helpers ----------
@@ -493,6 +495,7 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
     disposables.forEach(o => o.dispose());
     disposables = [];
     lightSprites = [];
+    ghostMeshes = [];
     KINDS.forEach(k => { const sc = scenes[k]; while (sc.children.length) sc.remove(sc.children[0]); });
 
     const { main, ghosts } = generate();
@@ -514,8 +517,10 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
       g.add(instanced(main, markGeometry(kind, s), mat, kind === "chips" && flatChips));
       if (ghosts.length) {
         // Ghosts use the same shape as the current mark, smaller and translucent.
-        const gm = track(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.13, depthWrite: false }));
-        g.add(instanced(ghosts, markGeometry(kind, s * 0.7), gm, kind === "chips" && flatChips));
+        const gm = track(new THREE.MeshBasicMaterial({ transparent: true, opacity: GHOST_ALPHA, depthWrite: false }));
+        const gmesh = instanced(ghosts, markGeometry(kind, s * 0.7), gm, kind === "chips" && flatChips);
+        g.add(gmesh);
+        ghostMeshes.push(gmesh);
       }
       const outline = selectionOutline(s);
       if (outline) g.add(outline);
@@ -593,6 +598,11 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
     const polar = Math.acos(Math.max(-1, Math.min(1, tmpV.y)));
     const fade = Math.max(0, Math.min(1, (Math.min(polar, Math.PI - polar) - 0.45) / 0.35));
     lightSprites.forEach(sp => { sp.material.opacity = fade; sp.visible = fade > 0.01; });
+    // On a lightness slice, ghosted levels vanish in the overhead view, where they would only sit on top of
+    // (or behind) the plane, and fade back in as the view tilts away. Other slices keep their ghosts steady.
+    const offAxis = Math.min(polar, Math.PI - polar);
+    const ghostFade = S.slice === "light" ? Math.max(0, Math.min(1, (offAxis - 0.3) / 0.45)) : 1;
+    ghostMeshes.forEach(m => { m.material.opacity = GHOST_ALPHA * ghostFade; m.visible = ghostFade > 0.01; });
 
     const vps = viewports();
     syncTags(vps);
