@@ -196,5 +196,5 @@ I'd propose (a) in v1 and (b) soon after, since it's cheap once the space exists
 | Q7 | v1 scope: regions only / plus palette import / plus photo analysis? | Regions only, palette import next |
 | Q8 | 4 seasons, 12, or 16? | 12 Sci\ART tones, shown as a ring (4 parents as groupings) |
 | Q9 | Deploy target: static site (GitHub Pages)? Desktop only, or mobile/touch too? | Static site, desktop-first, touch works |
-| Q11 | Is there a reference palette set (a swatch card, book, or app hex list) we can fit the season boxes against? Published numeric definitions don't exist. | Hand-tuned from the research table until we have one |
 | Q10 | Do you want the Munsell renotation dataset in the repo (public domain, ~2,700 rows) for a comparison overlay? | Yes, in phase 4 |
+| Q11 | Is there a reference palette set (a swatch card, book, or app hex list) we can fit the season boxes against? Published numeric definitions don't exist. | Hand-tuned from the research table until we have one |
