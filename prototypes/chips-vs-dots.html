@@ -81,6 +81,11 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
 .swatch { width: 44px; height: 44px; border-radius: 6px; border: 1px solid var(--line); background: transparent; }
 .readout code { font: 12px/1.5 var(--font-mono); color: var(--ink); display: block; word-break: break-all; }
 .readout .k { font: 500 10.5px/1.3 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.names { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 12.5px; margin: 0; }
+.names dt { font: 500 10.5px/1.6 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.names dd { margin: 0; min-width: 0; }
+.names .far { color: var(--muted); }
+.nick { font-size: 12.5px; color: var(--ink); display: block; }
 .count { font: 500 12px var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 </style>
 
@@ -97,12 +102,13 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
     <div class="eyebrow">Color</div>
     <div class="readout">
       <div class="swatch" id="hoverSw"></div>
-      <div><span class="k">Pointer</span><code id="hoverHex">—</code><code id="hoverLch">Hover a color</code></div>
+      <div><span class="k">Pointer</span><span class="nick" id="hoverName"></span><code id="hoverHex">—</code><code id="hoverLch">Hover a color</code></div>
     </div>
     <div class="readout">
       <div class="swatch" id="selSw"></div>
       <div><span class="k">Selected</span><code id="selHex">—</code><code id="selLch">Click a color to select it</code></div>
     </div>
+    <dl class="names" id="selNames" hidden></dl>
     <div class="btns">
       <button class="btn" id="selHue" disabled>Slice its hue page</button>
       <button class="btn" id="selLight" disabled>Slice its lightness</button>
@@ -152,10 +158,10 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
   <div class="group">
     <div class="eyebrow">Spacing</div>
     <div class="row"><label for="size">Mark size</label><output id="sizeOut"></output><input id="size" type="range" min="0.1" max="1" step="0.05" value="0.4"></div>
-    <div class="row"><label for="gamma">Radial spacing</label><output id="gammaOut"></output><input id="gamma" type="range" min="0.4" max="1" step="0.05" value="0.6"></div>
+    <div class="row"><label for="gamma">Radial spacing</label><output id="gammaOut"></output><input id="gamma" type="range" min="0.4" max="1" step="0.05" value="0.7"></div>
     <div class="row"><label for="core">Core gap</label><output id="coreOut"></output><input id="core" type="range" min="0" max="1.5" step="0.05" value="0.35"></div>
     <div class="row"><label for="stretch">Chroma stretch</label><output id="stretchOut"></output><input id="stretch" type="range" min="1" max="3" step="0.1" value="1"></div>
-    <p class="sub">Radial spacing 1 is linear in chroma. Lower values spread the crowded inner rings and pull the outer ones in. Core gap starts the branches a little away from the gray axis, the way Munsell's tree does. Fewer lightness levels make a shorter tree with the same level spacing.</p>
+    <p class="sub">The black and white poles sit at the ends of the gray axis. Radial spacing 1 is linear in chroma. Lower values spread the crowded inner rings and pull the outer ones in. Core gap starts the branches a little away from the gray axis, the way Munsell's tree does. Fewer lightness levels make a shorter tree with the same level spacing.</p>
   </div>
 
   <div class="group">
@@ -165,12 +171,14 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
     <label class="check"><input id="edge" type="checkbox" checked> Add a mark at the exact gamut edge</label>
     <div class="seg" role="group" aria-label="Background">
       <button data-bg="studio" aria-pressed="true">Studio</button>
-      <button data-bg="gray" aria-pressed="false">Flat gray</button>
+      <button data-bg="gray" aria-pressed="false">Gray</button>
+      <button data-bg="flat" aria-pressed="false">Flat</button>
       <button data-bg="black" aria-pressed="false">Black</button>
       <button data-bg="white" aria-pressed="false">White</button>
     </div>
     <label class="check"><input id="spin" type="checkbox"> Slow spin</label>
     <div class="count" id="count"></div>
+    <p class="sub">Names: ISCC–NBS (public domain), color-name-list by David Aerne (MIT), xkcd color survey by Randall Munroe (CC0), Name That Color by Chirag Mehta. "≈" means no name in that list is very close.</p>
   </div>
 </aside>
 
@@ -210,14 +218,16 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
   const S = {
     mark: "cubes", compare: false, slice: "none", sliceHue: 30, sliceLevel: 10, others: "ghost",
     nL: 20, dC: 0.03, nH: 24, lscale: "Lr",
-    size: 0.4, gamma: 0.6, core: 0.35, stretch: 1,
+    size: 0.4, gamma: 0.7, core: 0.35, stretch: 1,
     branches: true, labels: true, edge: true, bg: "studio", spin: false,
   };
   const KINDS = ["spheres", "cubes", "chips"];
-  const BGCOL = { gray: 0x808080, black: 0x0f0f0f, white: 0xf5f5f5 };
+  const BGCOL = { gray: 0x808080, flat: 0x808080, black: 0x0f0f0f, white: 0xf5f5f5 };
+  const HAS_SHADOW = { studio: true, gray: true, white: true };
   const GUIDE = {
     studio: { line: 0x4e4e4e, text: "rgba(20,20,20,0.62)", sel: 0xffffff },
     gray: { line: 0x4a4a4a, text: "rgba(20,20,20,0.62)", sel: 0xffffff },
+    flat: { line: 0x4a4a4a, text: "rgba(20,20,20,0.62)", sel: 0xffffff },
     black: { line: 0x5c5c5c, text: "rgba(225,225,225,0.6)", sel: 0xffffff },
     white: { line: 0xb0b0b0, text: "rgba(40,40,40,0.6)", sel: 0x111111 },
   };
@@ -327,6 +337,9 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
   function generate() {
     const grid = [], plane = [];
     const pageHues = [S.sliceHue % 360, (S.sliceHue + 180) % 360];
+    // Poles: pure black (L = 0) and pure white (L = 1) cap the neutral axis.
+    grid.push({ i: 0, L: 0, C: 0, h: 0, rgb: [0, 0, 0], edge: false, pole: true });
+    grid.push({ i: S.nL + 1, L: 1, C: 0, h: 0, rgb: [1, 1, 1], edge: false, pole: true });
     for (let i = 1; i <= S.nL; i++) {
       const L = levelL(i);
       grid.push({ i, L, C: 0, h: 0, rgb: srgb(L, 0, 0), edge: false });
@@ -378,6 +391,8 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
     return shadedBox(s * 1.15, s * 1.15, s * 0.3, [0.78, 0.78, 0.9, 0.66, 1.0, 1.0]);
   }
 
+  // Grays have no hue of their own; turn them to match the current hue page (or 0°) so the axis lines up.
+  const markHue = d => d.C > 0 ? d.h : (S.slice === "hue" ? S.sliceHue : 0);
   function instanced(list, geom, mat, flat) {
     const n = list.length, m = new THREE.InstancedMesh(geom, mat, Math.max(n, 1));
     m.count = n;
@@ -385,8 +400,9 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
     list.forEach((d, i) => {
       o.position.set(...pos(d));
       // Align with the hue page. On a lightness slice, chips lie flat so a top-down view sees their faces.
-      if (flat) o.rotation.set(-Math.PI / 2, 0, d.h * Math.PI / 180);
-      else o.rotation.set(0, d.h * Math.PI / 180, 0);
+      const rot = markHue(d) * Math.PI / 180;
+      if (flat) o.rotation.set(-Math.PI / 2, 0, rot);
+      else o.rotation.set(0, rot, 0);
       o.updateMatrix();
       m.setMatrixAt(i, o.matrix);
       m.setColorAt(i, col.setRGB(d.rgb[0], d.rgb[1], d.rgb[2]));
@@ -397,7 +413,7 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
   }
 
   function ring() {
-    const pts = [], cols = [], R = radius(C_REF) + 0.35, y = yOf(0) - 0.1;
+    const pts = [], cols = [], R = radius(C_REF) + 0.35, y = yOf(0) - GAP * 0.9;
     for (let i = 0; i <= 180; i++) {
       const h = i * 2;
       let best = 0, bestL = 0.6;
@@ -412,7 +428,7 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
   function buildGuides(group, rd) {
     const gc = GUIDE[S.bg];
     // Soft contact shadow under the tree grounds it without adding any hue.
-    if (S.bg !== "black") {
+    if (HAS_SHADOW[S.bg]) {
       const sh = new THREE.Mesh(track(new THREE.CircleGeometry(rd.R * 1.25, 48)),
         track(new THREE.MeshBasicMaterial({ map: SHADOW_TEX, transparent: true, depthWrite: false })));
       sh.rotation.x = -Math.PI / 2; sh.position.y = rd.y - 0.05;
@@ -461,7 +477,7 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
     const box = track(new THREE.EdgesGeometry(new THREE.BoxGeometry(s * 1.9, s * 1.9, s * 1.9)));
     const ln = new THREE.LineSegments(box, track(new THREE.LineBasicMaterial({ color: GUIDE[S.bg].sel })));
     ln.position.set(...pos(selected));
-    ln.rotation.set(0, selected.h * Math.PI / 180, 0);
+    ln.rotation.set(0, markHue(selected) * Math.PI / 180, 0);
     return ln;
   }
 
@@ -596,12 +612,51 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
     return best >= 0 ? shown[best] : null;
   }
   const $ = id => document.getElementById(id);
+
+  // ---------- Color names: nearest neighbor in OKLab ----------
+  const lin = v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  function hexToOklab(hex) {
+    const n = parseInt(hex, 16), r = lin((n >> 16 & 255) / 255), g = lin((n >> 8 & 255) / 255), b = lin((n & 255) / 255);
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+  }
+  let NAMES = null;
+  // label, list key, "close enough" ΔE_OK, and whether to hide it entirely when no entry is that close
+  // ISCC–NBS names regions of the solid rather than points, so its nearest name is always shown without "≈".
+  const NAME_LISTS = [["ISCC–NBS", "iscc", Infinity, false], ["Nickname", "fun", 0.03, false], ["xkcd", "xkcd", 0.05, true], ["NTC", "ntc", 0.045, true]];
+  fetch("names.json").then(r => r.json()).then(data => {
+    NAMES = {};
+    for (const [key, arr] of Object.entries(data)) {
+      const lab = new Float32Array(arr.length * 3);
+      arr.forEach(([, hex], i) => lab.set(hexToOklab(hex), i * 3));
+      NAMES[key] = { names: arr.map(x => x[0]), lab };
+    }
+    showHover(hovered); showSelected();
+  }).catch(() => { NAMES = null; });
+  function nearestName(key, d) {
+    const list = NAMES && NAMES[key];
+    if (!list) return null;
+    const h = d.h * Math.PI / 180, L = d.L, a = d.C * Math.cos(h), b = d.C * Math.sin(h);
+    let best = -1, bd = Infinity;
+    for (let i = 0, n = list.names.length; i < n; i++) {
+      const dl = list.lab[i * 3] - L, da = list.lab[i * 3 + 1] - a, db = list.lab[i * 3 + 2] - b;
+      const e = dl * dl + da * da + db * db;
+      if (e < bd) { bd = e; best = i; }
+    }
+    return { name: list.names[best], dE: Math.sqrt(bd) };
+  }
   const describe = d => `oklch(${d.L.toFixed(3)} ${d.C.toFixed(3)} ${d.h.toFixed(1)})`;
   function showHover(d) {
     hovered = d;
     $("hoverSw").style.background = d ? toHex(d.rgb) : "transparent";
     $("hoverHex").textContent = d ? toHex(d.rgb) + (d.edge ? " · gamut edge" : "") : "—";
     $("hoverLch").textContent = d ? describe(d) : "Hover a color";
+    const iscc = d && nearestName("iscc", d), fun = d && nearestName("fun", d);
+    $("hoverName").textContent = iscc ? `${iscc.name}${fun ? " · " + fun.name : ""}` : "";
   }
   function showSelected() {
     const d = selected;
@@ -609,6 +664,19 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
     $("selHex").textContent = d ? toHex(d.rgb) + (d.edge ? " · gamut edge" : "") : "—";
     $("selLch").textContent = d ? describe(d) : "Click a color to select it";
     $("selHue").disabled = !d || d.C === 0;
+    const dl = $("selNames");
+    dl.innerHTML = "";
+    dl.hidden = !d || !NAMES;
+    if (!d || !NAMES) return;
+    NAME_LISTS.forEach(([label, key, close, hideFar]) => {
+      const m = nearestName(key, d);
+      if (!m || (hideFar && m.dE > close)) return;
+      const dt = document.createElement("dt"), dd = document.createElement("dd");
+      dt.textContent = label;
+      dd.textContent = (m.dE > close ? "≈ " : "") + m.name;
+      if (m.dE > close) { dd.className = "far"; dd.title = "No name in this list is very close to this color"; }
+      dl.append(dt, dd);
+    });
     $("selLight").disabled = !d;
   }
   let hoverQueued = null;
