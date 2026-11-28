@@ -238,8 +238,8 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
   // from the Munsell renotation data, averaged over values 4–8. sRGB primaries do NOT sit at these centers:
   // screen yellow (#ffff00, 110°) leans green-yellow, screen green (#00ff00, 142°) leans green-yellow,
   // and screen blue (#0000ff, 264°) is a purple-blue.
-  const HUE_NAMES = [["R red", 23], ["YR orange", 56], ["Y yellow", 94], ["GY yellow-green", 122], ["G green", 163],
-    ["BG blue-green", 188], ["B blue", 217], ["PB purple-blue", 257], ["P purple", 312], ["RP red-purple", 356]];
+  const HUE_NAMES = [["red", 23], ["orange", 56], ["yellow", 94], ["yellow-green", 122], ["green", 163],
+    ["blue-green", 188], ["blue", 217], ["purple-blue", 257], ["purple", 312], ["red-purple", 356]];
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---------- Three.js setup ----------
@@ -446,8 +446,11 @@ button:focus-visible, .check input:focus-visible, .row input:focus-visible { out
     group.add(new THREE.Line(rg, track(new THREE.LineBasicMaterial({ vertexColors: true }))));
     if (!S.labels) return;
     HUE_NAMES.forEach(([text, h]) => {
-      const r = h * Math.PI / 180, RR = rd.R + 0.55;
       const sp = textSprite(text, gc.text, 0.26);
+      // Keep the label's nearest edge a fixed gap from the ring, whatever the word's length:
+      // push it out by half its width along x and half its height along the other axis.
+      const r = h * Math.PI / 180;
+      const RR = rd.R + 0.25 + (sp.scale.x / 2) * Math.abs(Math.cos(r)) + (sp.scale.y / 2) * Math.abs(Math.sin(r));
       sp.position.set(RR * Math.cos(r), rd.y, -RR * Math.sin(r));
       group.add(sp);
     });
